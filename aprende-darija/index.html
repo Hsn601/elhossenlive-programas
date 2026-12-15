@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aprende darija · ElHossenlive</title>
+<meta name="description" content="Frases sencillas en español, darija marroquí, árabe y francés, con tarjetas y cuestionario.">
+<style>
+  :root{
+    --fondo:#fff8ec; --tarjeta:#ffffff; --texto:#24201c; --suave:#655c52;
+    --verde:#087443; --verde-oscuro:#065c35; --rojo:#c1272d; --arena:#f3e3c3;
+    --borde:#e4d5bd; --foco:#005fcc; --bien:#e7f6ec; --mal:#fdecec;
+    --sombra:0 10px 28px rgba(80,55,20,.13); --radio:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--fondo); color:var(--texto);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    line-height:1.55;
+  }
+  :focus-visible{outline:3px solid var(--foco); outline-offset:3px; border-radius:6px}
+  .cabecera{
+    background:linear-gradient(135deg,#075e36 0%,#087443 55%,#a81f27 130%);
+    color:#fff; padding:2.2rem 1rem 1.8rem; text-align:center;
+  }
+  .cabecera .marca{margin:0; font-weight:700; letter-spacing:.06em; text-transform:uppercase; font-size:.85rem}
+  .cabecera h1{margin:.25rem 0 .4rem; font-size:clamp(2rem,6vw,3.2rem); line-height:1.1}
+  .cabecera p{margin:.3rem auto; max-width:44rem}
+  main{max-width:1080px; margin:0 auto; padding:1.2rem 1rem 3rem}
+  section{margin-top:1.6rem}
+  h2{font-size:1.55rem; margin:.2rem 0 .6rem}
+  .aviso{
+    background:#fff; border:1px solid var(--borde); border-left:6px solid var(--rojo);
+    border-radius:12px; padding:.9rem 1rem;
+  }
+  .aviso p{margin:.25rem 0}
+  .controles{display:flex; flex-wrap:wrap; gap:.55rem; align-items:center; margin:.8rem 0}
+  button{
+    font:inherit; cursor:pointer; border:2px solid var(--verde); border-radius:999px;
+    background:#fff; color:var(--verde-oscuro); padding:.5rem 1rem; font-weight:650;
+  }
+  button:hover{background:var(--bien)}
+  button[aria-pressed="true"]{background:var(--verde); color:#fff}
+  button.principal{background:var(--verde); color:#fff}
+  button.principal:hover{background:var(--verde-oscuro)}
+  button.secundario{border-color:var(--borde); color:var(--texto)}
+  button:disabled{opacity:.55; cursor:not-allowed}
+  label{font-weight:650}
+  input[type="search"]{
+    font:inherit; padding:.55rem .8rem; border:2px solid var(--borde);
+    border-radius:999px; background:#fff; min-width:min(18rem,100%);
+  }
+  .progreso-caja{background:#fff; border:1px solid var(--borde); border-radius:var(--radio); padding:1rem; box-shadow:var(--sombra)}
+  .barra{height:1rem; background:var(--arena); border-radius:999px; overflow:hidden; margin:.45rem 0}
+  .barra > div{height:100%; width:0; background:linear-gradient(90deg,var(--verde),#19a05f); transition:width .3s ease}
+  .rejilla{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); gap:1rem; margin-top:1rem}
+  .tarjeta{
+    background:var(--tarjeta); border:1px solid var(--borde); border-radius:var(--radio);
+    padding:1rem; box-shadow:var(--sombra); display:flex; flex-direction:column; gap:.6rem;
+  }
+  .categoria{
+    align-self:flex-start; background:var(--arena); color:#6b4d12; border-radius:999px;
+    padding:.12rem .65rem; font-size:.85rem; font-weight:700;
+  }
+  .frase-es{font-size:1.35rem; font-weight:750; margin:0}
+  .traduccion{border-top:1px dashed var(--borde); padding-top:.6rem}
+  .traduccion dl{margin:0; display:grid; gap:.45rem}
+  .traduccion dt{font-weight:750; color:var(--verde-oscuro)}
+  .traduccion dd{margin:0}
+  .escritura{font-size:1.25rem}
+  [dir="rtl"]{text-align:right}
+  .acciones{display:flex; flex-wrap:wrap; gap:.45rem; margin-top:auto}
+  .acciones button{padding:.42rem .8rem; font-size:.95rem}
+  .quiz{
+    background:#fff; border:1px solid var(--borde); border-radius:var(--radio);
+    padding:1.1rem; box-shadow:var(--sombra);
+  }
+  .quiz .datos{display:flex; flex-wrap:wrap; gap:1rem; font-weight:700}
+  .pregunta{font-size:1.35rem; font-weight:750}
+  .opciones{display:grid; gap:.6rem; margin:1rem 0}
+  .opciones button{text-align:left; border-radius:12px; padding:.75rem 1rem}
+  .opciones button.correcta{background:var(--bien); border-color:var(--verde)}
+  .opciones button.incorrecta{background:var(--mal); border-color:var(--rojo)}
+  .mensaje{min-height:1.6em; font-weight:700}
+  .oculto{display:none !important}
+  footer{text-align:center; color:var(--suave); padding:0 1rem 2.5rem}
+  @media (max-width:560px){
+    .controles button{flex:1 1 auto}
+    input[type="search"]{width:100%}
+    .acciones button{flex:1 1 42%}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .barra > div{transition:none}
+  }
+</style>
+</head>
+<body>
+<header class="cabecera">
+  <p class="marca">ElHossenlive</p>
+  <h1>Aprende darija 🇲🇦</h1>
+  <p>Frases útiles y sencillas en español, darija marroquí, árabe y francés.</p>
+  <p>Estudia con tarjetas, escucha la pronunciación si tu navegador puede y juega al cuestionario.</p>
+</header>
+
+<main>
+  <div class="aviso" role="note">
+    <p><strong>Nota importante:</strong> el darija se habla de formas un poco distintas según la ciudad y la persona. La pronunciación y la escritura pueden variar.</p>
+    <p>Esto es una ayuda sencilla para empezar, no un curso perfecto. En la transliteración, <strong>kh</strong> suena como una «j» fuerte y el número <strong>3</strong> marca un sonido de garganta propio del árabe.</p>
+  </div>
+
+  <section aria-labelledby="titulo-tarjetas">
+    <h2 id="titulo-tarjetas">Tarjetas para estudiar</h2>
+    <p>Elige una categoría, pulsa «Mostrar traducción» y marca las frases que ya sabes.</p>
+
+    <div class="progreso-caja" aria-label="Tu progreso de estudio">
+      <strong id="texto-progreso">Frases aprendidas: 0 de 30</strong>
+      <div class="barra" role="progressbar" aria-label="Frases aprendidas"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barra-progreso">
+        <div id="relleno-progreso"></div>
+      </div>
+      <span id="porcentaje-progreso">0 %</span>
+    </div>
+
+    <div class="controles" role="group" aria-label="Filtrar por categoría" id="filtros"></div>
+
+    <div class="controles">
+      <label for="buscador">Buscar una frase</label>
+      <input type="search" id="buscador" placeholder="Ejemplo: gracias, fútbol, agua…" autocomplete="off">
+    </div>
+
+    <p id="aviso-voz" class="mensaje" aria-live="polite"></p>
+    <div class="rejilla" id="rejilla-tarjetas"></div>
+    <p id="sin-resultados" class="oculto">No hay frases con esa búsqueda. Prueba con otra palabra.</p>
+  </section>
+
+  <section aria-labelledby="titulo-quiz">
+    <h2 id="titulo-quiz">Cuestionario</h2>
+    <div class="quiz">
+      <p>Te damos una frase en español. Elige cómo se dice en darija. Son 10 preguntas y cada acierto vale 10 puntos.</p>
+      <div class="datos" aria-label="Puntos del cuestionario">
+        <span>Puntos: <span id="puntos">0</span></span>
+        <span>Récord: <span id="record">0</span></span>
+        <span id="contador-pregunta">Pregunta: —</span>
+      </div>
+      <div class="barra" role="progressbar" aria-label="Progreso del cuestionario"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barra-quiz">
+        <div id="relleno-quiz"></div>
+      </div>
+
+      <p class="pregunta" id="pregunta-quiz">Pulsa «Empezar» cuando quieras jugar.</p>
+      <div class="opciones" id="opciones-quiz" role="group" aria-label="Respuestas posibles"></div>
+      <p class="mensaje" id="mensaje-quiz" aria-live="polite"></p>
+
+      <div class="controles">
+        <button type="button" class="principal" id="boton-empezar">Empezar cuestionario</button>
+        <button type="button" id="boton-siguiente" class="oculto">Siguiente pregunta</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Aprende darija · ElHossenlive · Funciona sin conexión. Tu progreso y tu récord se guardan solo en este navegador.</p>
+</footer>
+
+<script>
+"use strict";
+
+/*
+  Frases del programa.
+  - es: español
+  - darija: darija marroquí en transliteración sencilla
+  - darijaAr: darija escrito con letras árabes, cuando la forma es clara
+  - arabe: árabe (forma más general)
+  - arabeAr: árabe escrito con letras árabes
+  - fr: francés
+  - categoria: grupo de la frase
+*/
+var FRASES = [
+  /* Saludos */
+  {categoria:"Saludos", es:"Hola", darija:"Salam", darijaAr:"سلام", arabe:"Marhaban", arabeAr:"مرحباً", fr:"Bonjour"},
+  {categoria:"Saludos", es:"Buenos días", darija:"Sbah lkhir", darijaAr:"صباح الخير", arabe:"Sabah alkhayr", arabeAr:"صباح الخير", fr:"Bonjour"},
+  {categoria:"Saludos", es:"¿Cómo estás?", darija:"Kidayr? Labas?", darijaAr:"كيداير؟ لاباس؟", arabe:"Kayfa haluk?", arabeAr:"كيف حالك؟", fr:"Comment vas-tu ?"},
+  {categoria:"Saludos", es:"Gracias", darija:"Choukran", darijaAr:"شكراً", arabe:"Shukran", arabeAr:"شكراً", fr:"Merci"},
+  {categoria:"Saludos", es:"Adiós", darija:"Bslama", darijaAr:"بسلامة", arabe:"Ila alliqa'", arabeAr:"إلى اللقاء", fr:"Au revoir"},
+
+  /* Familia */
+  {categoria:"Familia", es:"Mi madre", darija:"Mama / Lwalida", darijaAr:"ماما / الوالدة", arabe:"Ummi", arabeAr:"أمي", fr:"Ma mère"},
+  {categoria:"Familia", es:"Mi padre", darija:"Baba / Lwalid", darijaAr:"بابا / الوالد", arabe:"Abi", arabeAr:"أبي", fr:"Mon père"},
+  {categoria:"Familia", es:"Mi hermano", darija:"Khouya", darijaAr:"خويا", arabe:"Akhi", arabeAr:"أخي", fr:"Mon frère"},
+  {categoria:"Familia", es:"Mi hermana", darija:"Khti", darijaAr:"ختي", arabe:"Ukhti", arabeAr:"أختي", fr:"Ma sœur"},
+  {categoria:"Familia", es:"Quiero a mi familia", darija:"Kanbghi l3a'ila dyali", darijaAr:"كنبغي العائلة ديالي", arabe:"Uhibbu a'ilati", arabeAr:"أحب عائلتي", fr:"J'aime ma famille"},
+
+  /* Comida */
+  {categoria:"Comida", es:"Tengo hambre", darija:"Fiya ljou3", darijaAr:"فيا الجوع", arabe:"Ana ja'i'", arabeAr:"أنا جائع", fr:"J'ai faim"},
+  {categoria:"Comida", es:"Quiero agua, por favor", darija:"Bghit lma, afak", darijaAr:"بغيت الماء، عافاك", arabe:"Uridu ma'an, min fadlik", arabeAr:"أريد ماءً، من فضلك", fr:"Je veux de l'eau, s'il te plaît"},
+  {categoria:"Comida", es:"Está muy rico", darija:"Bnin bzaf", darijaAr:"بنين بزاف", arabe:"Ladhidh jiddan", arabeAr:"لذيذ جداً", fr:"C'est très bon"},
+  {categoria:"Comida", es:"Pastela de pollo", darija:"Bastila b djaj", darijaAr:"بسطيلة بالدجاج", arabe:"Bastila bid-dajaj", arabeAr:"بسطيلة بالدجاج", fr:"Pastilla au poulet"},
+  {categoria:"Comida", es:"El pan", darija:"Lkhoubz", darijaAr:"الخبز", arabe:"Al-khubz", arabeAr:"الخبز", fr:"Le pain"},
+
+  /* Fútbol */
+  {categoria:"Fútbol", es:"¡Vamos, Marruecos!", darija:"Dima Maghrib!", darijaAr:"ديما مغرب!", arabe:"Hayya al-Maghrib!", arabeAr:"هيا المغرب!", fr:"Allez le Maroc !"},
+  {categoria:"Fútbol", es:"Gol", darija:"Bit / Hadaf", darijaAr:"بيت / هدف", arabe:"Hadaf", arabeAr:"هدف", fr:"But"},
+  {categoria:"Fútbol", es:"El partido", darija:"Lmatch", darijaAr:"الماتش", arabe:"Al-mubara", arabeAr:"المباراة", fr:"Le match"},
+  {categoria:"Fútbol", es:"El equipo", darija:"Lfarqa", darijaAr:"الفرقة", arabe:"Al-fariq", arabeAr:"الفريق", fr:"L'équipe"},
+  {categoria:"Fútbol", es:"Hemos ganado", darija:"Rbahna", darijaAr:"ربحنا", arabe:"Fazna", arabeAr:"فزنا", fr:"Nous avons gagné"},
+
+  /* Gaming */
+  {categoria:"Gaming", es:"Vamos a jugar", darija:"Yallah nla3bou", darijaAr:"يالله نلعبو", arabe:"Hayya nal'ab", arabeAr:"هيا نلعب", fr:"Allons jouer"},
+  {categoria:"Gaming", es:"El juego", darija:"Ll3ba", darijaAr:"اللعبة", arabe:"Al-lu'ba", arabeAr:"اللعبة", fr:"Le jeu"},
+  {categoria:"Gaming", es:"Buena partida", darija:"La3b zwin", darijaAr:"لعب زوين", arabe:"La'b jayyid", arabeAr:"لعب جيد", fr:"Bonne partie"},
+  {categoria:"Gaming", es:"He ganado", darija:"Rbaht", darijaAr:"ربحت", arabe:"Fuztu", arabeAr:"فزت", fr:"J'ai gagné"},
+  {categoria:"Gaming", es:"Otra vez", darija:"Merra khra", darijaAr:"مرة أخرى", arabe:"Marratan ukhra", arabeAr:"مرة أخرى", fr:"Encore une fois"},
+
+  /* Ayuda */
+  {categoria:"Ayuda", es:"Necesito ayuda", darija:"Bghit lmosa3ada", darijaAr:"بغيت المساعدة", arabe:"Ahtaju ila musa'ada", arabeAr:"أحتاج إلى مساعدة", fr:"J'ai besoin d'aide"},
+  {categoria:"Ayuda", es:"¿Dónde está…?", darija:"Fin kayn…?", darijaAr:"فين كاين…؟", arabe:"Ayna…?", arabeAr:"أين…؟", fr:"Où est… ?"},
+  {categoria:"Ayuda", es:"No entiendo", darija:"Mafhemtch", darijaAr:"مافهمتش", arabe:"La afham", arabeAr:"لا أفهم", fr:"Je ne comprends pas"},
+  {categoria:"Ayuda", es:"Más despacio, por favor", darija:"Bchwiya, afak", darijaAr:"بشوية، عافاك", arabe:"Bi-but', min fadlik", arabeAr:"ببطء، من فضلك", fr:"Plus lentement, s'il te plaît"},
+  {categoria:"Ayuda", es:"Llama a mi familia", darija:"3ayyet l l3a'ila dyali", darijaAr:"عيط للعائلة ديالي", arabe:"Ittasil bi-a'ilati", arabeAr:"اتصل بعائلتي", fr:"Appelle ma famille"}
+];
+
+var CATEGORIAS = ["Todas", "Saludos", "Familia", "Comida", "Fútbol", "Gaming", "Ayuda"];
+var CLAVE_APRENDIDAS = "elhossenlive-darija-aprendidas";
+var CLAVE_RECORD = "elhossenlive-darija-record";
+var TOTAL_PREGUNTAS = 10;
+var PUNTOS_POR_ACIERTO = 10;
+
+/* ---------- Funciones puras (también se pueden probar fuera del navegador) ---------- */
+
+function mezclar(lista, aleatorio) {
+  var azar = typeof aleatorio === "function" ? aleatorio : Math.random;
+  var copia = lista.slice();
+  for (var i = copia.length - 1; i > 0; i--) {
+    var j = Math.floor(azar() * (i + 1));
+    var temporal = copia[i];
+    copia[i] = copia[j];
+    copia[j] = temporal;
+  }
+  return copia;
+}
+
+function crearOpciones(fraseCorrecta, frases, aleatorio) {
+  var otras = frases.filter(function (frase) {
+    return frase.darija !== fraseCorrecta.darija;
+  });
+  var distractores = mezclar(otras, aleatorio).slice(0, 3);
+  return mezclar([fraseCorrecta].concat(distractores), aleatorio);
+}
+
+function esRespuestaCorrecta(fraseCorrecta, fraseElegida) {
+  return Boolean(fraseCorrecta && fraseElegida && fraseCorrecta.darija === fraseElegida.darija);
+}
+
+function calcularPorcentaje(parte, total) {
+  if (!total || total <= 0) return 0;
+  return Math.round((parte / total) * 100);
+}
+
+function normalizarTexto(texto) {
+  return String(texto || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+function fraseCoincide(frase, categoria, busqueda) {
+  var enCategoria = categoria === "Todas" || frase.categoria === categoria;
+  if (!enCategoria) return false;
+  var texto = normalizarTexto(busqueda).trim();
+  if (!texto) return true;
+  var todo = normalizarTexto(
+    [frase.es, frase.darija, frase.arabe, frase.fr, frase.categoria].join(" ")
+  );
+  return todo.indexOf(texto) !== -1;
+}
+
+/* ---------- Guardado local seguro ---------- */
+
+function leerGuardado(clave, valorPorDefecto) {
+  try {
+    var valor = window.localStorage.getItem(clave);
+    return valor === null ? valorPorDefecto : JSON.parse(valor);
+  } catch (error) {
+    return valorPorDefecto;
+  }
+}
+
+function guardar(clave, valor) {
+  try {
+    window.localStorage.setItem(clave, JSON.stringify(valor));
+  } catch (error) {
+    /* Si el navegador no deja guardar, el programa sigue funcionando. */
+  }
+}
+
+/* ---------- Voz del navegador ---------- */
+
+function vozDisponible() {
+  return typeof window !== "undefined" &&
+    "speechSynthesis" in window &&
+    typeof window.SpeechSynthesisUtterance === "function";
+}
+
+function hablar(texto, idioma, aviso) {
+  if (!vozDisponible()) {
+    if (aviso) {
+      aviso.textContent = "Tu navegador no puede leer en voz alta aquí. Puedes leer la frase en la tarjeta.";
+    }
+    return false;
+  }
+  window.speechSynthesis.cancel();
+  var mensaje = new window.SpeechSynthesisUtterance(texto);
+  mensaje.lang = idioma;
+  mensaje.rate = 0.88;
+  var voces = window.speechSynthesis.getVoices();
+  var prefijo = idioma.slice(0, 2).toLowerCase();
+  for (var i = 0; i < voces.length; i++) {
+    if (voces[i].lang && voces[i].lang.toLowerCase().indexOf(prefijo) === 0) {
+      mensaje.voice = voces[i];
+      break;
+    }
+  }
+  if (aviso) aviso.textContent = "";
+  window.speechSynthesis.speak(mensaje);
+  return true;
+}
+
+/* ---------- Interfaz ---------- */
+
+function iniciar() {
+  var categoriaActual = "Todas";
+  var aprendidas = leerGuardado(CLAVE_APRENDIDAS, []);
+  if (!Array.isArray(aprendidas)) aprendidas = [];
+  var record = Number(leerGuardado(CLAVE_RECORD, 0)) || 0;
+
+  var filtros = document.getElementById("filtros");
+  var buscador = document.getElementById("buscador");
+  var rejilla = document.getElementById("rejilla-tarjetas");
+  var sinResultados = document.getElementById("sin-resultados");
+  var avisoVoz = document.getElementById("aviso-voz");
+
+  if (!vozDisponible()) {
+    avisoVoz.textContent = "Aviso: este navegador no ofrece lectura en voz alta, así que los botones de escuchar no podrán sonar.";
+  }
+
+  function actualizarProgreso() {
+    var total = FRASES.length;
+    var hechas = aprendidas.filter(function (es) {
+      return FRASES.some(function (frase) { return frase.es === es; });
+    }).length;
+    var porcentaje = calcularPorcentaje(hechas, total);
+    document.getElementById("texto-progreso").textContent =
+      "Frases aprendidas: " + hechas + " de " + total;
+    document.getElementById("porcentaje-progreso").textContent = porcentaje + " %";
+    document.getElementById("relleno-progreso").style.width = porcentaje + "%";
+    document.getElementById("barra-progreso").setAttribute("aria-valuenow", String(porcentaje));
+  }
+
+  function crearBoton(texto, clase) {
+    var boton = document.createElement("button");
+    boton.type = "button";
+    boton.textContent = texto;
+    if (clase) boton.className = clase;
+    return boton;
+  }
+
+  function pintarTarjetas() {
+    rejilla.textContent = "";
+    var visibles = FRASES.filter(function (frase) {
+      return fraseCoincide(frase, categoriaActual, buscador.value);
+    });
+    sinResultados.classList.toggle("oculto", visibles.length !== 0);
+
+    visibles.forEach(function (frase) {
+      var tarjeta = document.createElement("article");
+      tarjeta.className = "tarjeta";
+
+      var categoria = document.createElement("span");
+      categoria.className = "categoria";
+      categoria.textContent = frase.categoria;
+
+      var titulo = document.createElement("h3");
+      titulo.className = "frase-es";
+      titulo.textContent = frase.es;
+
+      var panel = document.createElement("div");
+      panel.className = "traduccion oculto";
+      panel.id = "traduccion-" + normalizarTexto(frase.es).replace(/[^a-z0-9]+/g, "-");
+
+      var lista = document.createElement("dl");
+      var filas = [
+        ["Darija (transliteración)", frase.darija, ""],
+        ["Darija (escritura árabe)", frase.darijaAr, "rtl"],
+        ["Árabe", frase.arabe + " · " + frase.arabeAr, ""],
+        ["Francés", frase.fr, ""]
+      ];
+      filas.forEach(function (fila) {
+        var termino = document.createElement("dt");
+        termino.textContent = fila[0];
+        var definicion = document.createElement("dd");
+        definicion.textContent = fila[1];
+        if (fila[2] === "rtl") {
+          definicion.setAttribute("dir", "rtl");
+          definicion.setAttribute("lang", "ar");
+          definicion.className = "escritura";
+        }
+        lista.appendChild(termino);
+        lista.appendChild(definicion);
+      });
+      panel.appendChild(lista);
+
+      var acciones = document.createElement("div");
+      acciones.className = "acciones";
+
+      var botonMostrar = crearBoton("Mostrar traducción", "principal");
+      botonMostrar.setAttribute("aria-expanded", "false");
+      botonMostrar.setAttribute("aria-controls", panel.id);
+      botonMostrar.addEventListener("click", function () {
+        var estabaOculto = panel.classList.contains("oculto");
+        panel.classList.toggle("oculto", !estabaOculto);
+        botonMostrar.textContent = estabaOculto ? "Ocultar traducción" : "Mostrar traducción";
+        botonMostrar.setAttribute("aria-expanded", String(estabaOculto));
+      });
+
+      var botonDarija = crearBoton("🔊 Darija");
+      botonDarija.setAttribute("aria-label", "Escuchar en darija: " + frase.es);
+      botonDarija.addEventListener("click", function () {
+        hablar(frase.darijaAr, "ar-MA", avisoVoz);
+      });
+
+      var botonArabe = crearBoton("🔊 Árabe");
+      botonArabe.setAttribute("aria-label", "Escuchar en árabe: " + frase.es);
+      botonArabe.addEventListener("click", function () {
+        hablar(frase.arabeAr, "ar", avisoVoz);
+      });
+
+      var botonFrances = crearBoton("🔊 Francés");
+      botonFrances.setAttribute("aria-label", "Escuchar en francés: " + frase.es);
+      botonFrances.addEventListener("click", function () {
+        hablar(frase.fr, "fr-FR", avisoVoz);
+      });
+
+      var yaAprendida = aprendidas.indexOf(frase.es) !== -1;
+      var botonAprendida = crearBoton(yaAprendida ? "✓ Aprendida" : "Marcar aprendida", "secundario");
+      botonAprendida.setAttribute("aria-pressed", String(yaAprendida));
+      botonAprendida.setAttribute("aria-label", "Marcar como aprendida: " + frase.es);
+      botonAprendida.addEventListener("click", function () {
+        var indice = aprendidas.indexOf(frase.es);
+        if (indice === -1) {
+          aprendidas.push(frase.es);
+        } else {
+          aprendidas.splice(indice, 1);
+        }
+        guardar(CLAVE_APRENDIDAS, aprendidas);
+        actualizarProgreso();
+        pintarTarjetas();
+      });
+
+      acciones.appendChild(botonMostrar);
+      acciones.appendChild(botonDarija);
+      acciones.appendChild(botonArabe);
+      acciones.appendChild(botonFrances);
+      acciones.appendChild(botonAprendida);
+
+      tarjeta.appendChild(categoria);
+      tarjeta.appendChild(titulo);
+      tarjeta.appendChild(panel);
+      tarjeta.appendChild(acciones);
+      rejilla.appendChild(tarjeta);
+    });
+  }
+
+  CATEGORIAS.forEach(function (categoria) {
+    var boton = crearBoton(categoria);
+    boton.setAttribute("aria-pressed", String(categoria === categoriaActual));
+    boton.addEventListener("click", function () {
+      categoriaActual = categoria;
+      Array.prototype.forEach.call(filtros.children, function (otro) {
+        otro.setAttribute("aria-pressed", String(otro === boton));
+      });
+      pintarTarjetas();
+    });
+    filtros.appendChild(boton);
+  });
+
+  buscador.addEventListener("input", pintarTarjetas);
+  actualizarProgreso();
+  pintarTarjetas();
+
+  /* ---------- Cuestionario ---------- */
+  var puntos = 0;
+  var numeroPregunta = 0;
+  var ordenPreguntas = [];
+  var fraseActual = null;
+  var respondida = false;
+
+  var elementoPuntos = document.getElementById("puntos");
+  var elementoRecord = document.getElementById("record");
+  var contador = document.getElementById("contador-pregunta");
+  var pregunta = document.getElementById("pregunta-quiz");
+  var opciones = document.getElementById("opciones-quiz");
+  var mensajeQuiz = document.getElementById("mensaje-quiz");
+  var botonEmpezar = document.getElementById("boton-empezar");
+  var botonSiguiente = document.getElementById("boton-siguiente");
+
+  elementoRecord.textContent = String(record);
+
+  function actualizarQuiz() {
+    elementoPuntos.textContent = String(puntos);
+    elementoRecord.textContent = String(record);
+    contador.textContent = numeroPregunta === 0
+      ? "Pregunta: —"
+      : "Pregunta: " + Math.min(numeroPregunta, TOTAL_PREGUNTAS) + " de " + TOTAL_PREGUNTAS;
+    var porcentaje = calcularPorcentaje(Math.min(numeroPregunta, TOTAL_PREGUNTAS), TOTAL_PREGUNTAS);
+    document.getElementById("relleno-quiz").style.width = porcentaje + "%";
+    document.getElementById("barra-quiz").setAttribute("aria-valuenow", String(porcentaje));
+  }
+
+  function mostrarPregunta() {
+    respondida = false;
+    fraseActual = ordenPreguntas[numeroPregunta - 1];
+    pregunta.textContent = "¿Cómo se dice en darija «" + fraseActual.es + "»?";
+    mensajeQuiz.textContent = "";
+    opciones.textContent = "";
+    botonSiguiente.classList.add("oculto");
+
+    crearOpciones(fraseActual, FRASES).forEach(function (opcion) {
+      var boton = crearBoton(opcion.darija + "  ·  " + opcion.darijaAr);
+      boton.addEventListener("click", function () {
+        if (respondida) return;
+        respondida = true;
+        var correcta = esRespuestaCorrecta(fraseActual, opcion);
+        Array.prototype.forEach.call(opciones.children, function (otro) {
+          otro.disabled = true;
+        });
+        boton.classList.add(correcta ? "correcta" : "incorrecta");
+        if (correcta) {
+          puntos += PUNTOS_POR_ACIERTO;
+          mensajeQuiz.textContent = "¡Muy bien! ✅ +" + PUNTOS_POR_ACIERTO + " puntos.";
+        } else {
+          mensajeQuiz.textContent = "Casi. La respuesta es: " + fraseActual.darija +
+            " (" + fraseActual.darijaAr + ").";
+        }
+        if (puntos > record) {
+          record = puntos;
+          guardar(CLAVE_RECORD, record);
+        }
+        botonSiguiente.textContent = numeroPregunta >= TOTAL_PREGUNTAS
+          ? "Ver resultado"
+          : "Siguiente pregunta";
+        botonSiguiente.classList.remove("oculto");
+        actualizarQuiz();
+        botonSiguiente.focus();
+      });
+      opciones.appendChild(boton);
+    });
+    actualizarQuiz();
+  }
+
+  botonEmpezar.addEventListener("click", function () {
+    puntos = 0;
+    numeroPregunta = 1;
+    ordenPreguntas = mezclar(FRASES).slice(0, TOTAL_PREGUNTAS);
+    botonEmpezar.textContent = "Empezar otra vez";
+    mostrarPregunta();
+  });
+
+  botonSiguiente.addEventListener("click", function () {
+    if (numeroPregunta >= TOTAL_PREGUNTAS) {
+      pregunta.textContent = "Fin del cuestionario 🎉 Has conseguido " + puntos +
+        " de " + (TOTAL_PREGUNTAS * PUNTOS_POR_ACIERTO) + " puntos. Récord: " + record + ".";
+      opciones.textContent = "";
+      mensajeQuiz.textContent = "Pulsa «Empezar otra vez» para jugar de nuevo.";
+      botonSiguiente.classList.add("oculto");
+      numeroPregunta = TOTAL_PREGUNTAS;
+      actualizarQuiz();
+      botonEmpezar.focus();
+      return;
+    }
+    numeroPregunta += 1;
+    mostrarPregunta();
+  });
+
+  actualizarQuiz();
+}
+
+if (typeof document !== "undefined") {
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", iniciar);
+  } else {
+    iniciar();
+  }
+}
+
+/* Solo para pruebas automáticas con Node; en el navegador no hace nada. */
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    FRASES: FRASES,
+    CATEGORIAS: CATEGORIAS,
+    mezclar: mezclar,
+    crearOpciones: crearOpciones,
+    esRespuestaCorrecta: esRespuestaCorrecta,
+    calcularPorcentaje: calcularPorcentaje,
+    fraseCoincide: fraseCoincide
+  };
+}
+</script>
+</body>
+</html>
