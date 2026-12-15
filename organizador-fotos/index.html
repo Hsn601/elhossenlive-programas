@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Organizador de fotos y vídeos de ElHossenlive que funciona solo en tu dispositivo, sin subir, borrar ni mover archivos.">
+<title>Organizador de fotos · ElHossenlive</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f3ec;
+    --surface: #ffffff;
+    --surface-2: #eef6f1;
+    --text: #1d2a24;
+    --muted: #5b6b62;
+    --border: #cfdcd3;
+    --accent: #0b7a43;
+    --accent-strong: #075c32;
+    --accent-soft: #dff2e6;
+    --warn-bg: #fff4d6;
+    --warn-border: #e3b93c;
+    --warn-text: #5c4700;
+    --danger: #b3261e;
+    --danger-soft: #fdecea;
+    --info-bg: #e8f1fd;
+    --info-border: #8fb3e8;
+    --radius: 16px;
+    --shadow: 0 8px 28px rgba(20, 50, 35, 0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101713;
+      --surface: #1a221d;
+      --surface-2: #1e2b23;
+      --text: #edf4ef;
+      --muted: #a9bcb0;
+      --border: #35463b;
+      --accent: #3ecf83;
+      --accent-strong: #7fe3ab;
+      --accent-soft: #1d3a2a;
+      --warn-bg: #3a3010;
+      --warn-border: #a98a2e;
+      --warn-text: #ffe9a8;
+      --danger: #ff9d97;
+      --danger-soft: #3d1d1b;
+      --info-bg: #1b2c47;
+      --info-border: #4d6ea3;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; animation: none !important; }
+  }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+  header.hero {
+    background: linear-gradient(135deg, var(--accent-soft), var(--surface));
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) + 8px);
+    padding: 28px 24px;
+    box-shadow: var(--shadow);
+  }
+  .brand {
+    display: inline-block;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    color: var(--accent-strong);
+    margin: 0 0 8px;
+  }
+  h1 { margin: 0 0 8px; font-size: clamp(1.7rem, 5vw, 2.6rem); line-height: 1.15; }
+  .lead { margin: 0; color: var(--muted); font-size: 1.05rem; max-width: 68ch; }
+  .safety {
+    margin-top: 18px;
+    background: var(--surface);
+    border: 2px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    font-weight: 600;
+  }
+  .safety p { margin: 0; }
+  .safety .small { font-weight: 400; color: var(--muted); margin-top: 6px; }
+  section.panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-top: 20px;
+    box-shadow: var(--shadow);
+  }
+  h2 { margin: 0 0 12px; font-size: 1.3rem; }
+  .dropzone {
+    border: 2px dashed var(--accent);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    padding: 22px 18px;
+    text-align: center;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .dropzone.dragging { background: var(--accent-soft); border-color: var(--accent-strong); }
+  .dropzone p { margin: 0 0 12px; }
+  .dropzone .hint { color: var(--muted); font-size: 0.95rem; }
+  label { font-weight: 700; }
+  input[type="file"] { max-width: 100%; font: inherit; }
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field .help { color: var(--muted); font-size: 0.9rem; font-weight: 400; }
+  select, button { font: inherit; }
+  select {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    min-height: 44px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  button {
+    border-radius: 999px;
+    border: 1px solid var(--accent);
+    padding: 10px 18px;
+    min-height: 44px;
+    cursor: pointer;
+    font-weight: 700;
+    background: var(--surface);
+    color: var(--accent-strong);
+  }
+  button.primary { background: var(--accent); color: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    button.primary { color: #0b1710; }
+  }
+  button.danger { border-color: var(--danger); color: var(--danger); }
+  button:disabled { opacity: 0.55; cursor: not-allowed; }
+  button:not(:disabled):hover { filter: brightness(1.05); }
+  .status {
+    margin-top: 16px;
+    border: 1px solid var(--info-border);
+    background: var(--info-bg);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .status:empty { display: none; }
+  .status.warning { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+  .progress-row { margin-top: 14px; }
+  .progress-row[hidden] { display: none; }
+  progress { width: 100%; height: 20px; accent-color: var(--accent); }
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .summary li {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .summary .num { display: block; font-size: 1.45rem; font-weight: 800; line-height: 1.2; }
+  .summary .cap { color: var(--muted); font-size: 0.92rem; }
+  .showing { color: var(--muted); margin: 14px 0 0; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+    padding: 0;
+    list-style: none;
+  }
+  .card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .preview {
+    aspect-ratio: 4 / 3;
+    background: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    text-align: center;
+    padding: 12px;
+  }
+  .preview img, .preview video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    background: #000000;
+  }
+  .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .file-name { margin: 0; font-weight: 800; overflow-wrap: anywhere; font-size: 1rem; }
+  .meta { margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: 0.93rem; }
+  .meta li { overflow-wrap: anywhere; }
+  .meta strong { color: var(--text); }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .badge {
+    font-size: 0.82rem;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 3px 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .badge.large { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+  .badge.exact { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+  .badge.suspect { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+  .hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; overflow-wrap: anywhere; }
+  .card .remove { margin-top: auto; align-self: flex-start; }
+  .empty {
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 26px 18px;
+    text-align: center;
+    color: var(--muted);
+    margin-top: 16px;
+  }
+  .notes { color: var(--muted); }
+  .notes li { margin-bottom: 8px; }
+  footer { color: var(--muted); text-align: center; margin-top: 28px; font-size: 0.95rem; }
+  @media (max-width: 560px) {
+    .wrap { padding: 12px 10px 36px; }
+    header.hero, section.panel { padding: 18px 14px; }
+    .actions button { flex: 1 1 100%; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <p class="brand">ElHossenlive</p>
+    <h1>📷 Organizador de fotos y vídeos</h1>
+    <p class="lead">Elige fotos y vídeos de tu dispositivo para ver cuánto ocupan, encontrar repetidos exactos y descargar un informe. Todo pasa dentro de esta página, en tu móvil u ordenador.</p>
+    <div class="safety" role="note">
+      <p>🔒 Tus archivos no se suben a ningún sitio. Este programa nunca borra, nunca mueve y nunca cambia tus fotos ni tus vídeos.</p>
+      <p class="small">Solo lee los archivos que tú eliges para mostrarte información. Quitar algo de la lista de esta página tampoco lo borra de tu dispositivo.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel" aria-labelledby="titulo-elegir">
+      <h2 id="titulo-elegir">1. Elige tus fotos y vídeos</h2>
+      <div class="dropzone" id="dropzone">
+        <p><strong>Arrastra y suelta aquí</strong> tus fotos y vídeos, o elígelos con el botón de abajo.</p>
+        <p>
+          <label for="file-input">Elegir fotos y vídeos</label><br>
+          <input id="file-input" type="file" accept="image/*,video/*,.heic,.heif,.avif" multiple>
+        </p>
+        <p class="hint">Puedes elegir varios a la vez. Si añades más después, se suman a la lista.</p>
+      </div>
+
+      <div class="controls">
+        <div class="field">
+          <label for="threshold">Avisar si un archivo es grande desde</label>
+          <select id="threshold">
+            <option value="1">1 MB</option>
+            <option value="5">5 MB</option>
+            <option value="10" selected>10 MB</option>
+            <option value="25">25 MB</option>
+            <option value="50">50 MB</option>
+            <option value="100">100 MB</option>
+            <option value="500">500 MB</option>
+          </select>
+          <span class="help">Los archivos de ese tamaño o más llevan la etiqueta «Grande».</span>
+        </div>
+        <div class="field">
+          <label for="filter">Mostrar</label>
+          <select id="filter">
+            <option value="todos" selected>Todos</option>
+            <option value="exactos">Solo duplicados exactos</option>
+            <option value="sospechosos">Solo posibles repetidos</option>
+            <option value="grandes">Solo grandes</option>
+            <option value="imagenes">Solo fotos e imágenes</option>
+            <option value="videos">Solo vídeos</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sort">Ordenar por</label>
+          <select id="sort">
+            <option value="nombre" selected>Nombre (A a Z)</option>
+            <option value="tamano-desc">Tamaño: mayor a menor</option>
+            <option value="tamano-asc">Tamaño: menor a mayor</option>
+            <option value="fecha-desc">Fecha: más nuevo primero</option>
+            <option value="fecha-asc">Fecha: más viejo primero</option>
+            <option value="tipo">Tipo de archivo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="hash-button" class="primary" disabled>🔍 Buscar duplicados exactos</button>
+        <button type="button" id="cancel-hash-button" hidden>Detener la búsqueda</button>
+        <button type="button" id="export-txt" disabled>⬇️ Informe en texto (.txt)</button>
+        <button type="button" id="export-csv" disabled>⬇️ Informe en tabla (.csv)</button>
+        <button type="button" id="clear-button" class="danger" disabled>Limpiar la lista</button>
+      </div>
+
+      <div class="progress-row" id="progress-row" hidden>
+        <label for="hash-progress">Progreso de la búsqueda de duplicados</label>
+        <progress id="hash-progress" value="0" max="100">0 %</progress>
+      </div>
+
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="titulo-resumen">
+      <h2 id="titulo-resumen">2. Resumen</h2>
+      <ul class="summary">
+        <li><span class="num" id="sum-total">0</span><span class="cap">archivos en la lista</span></li>
+        <li><span class="num" id="sum-size">0 B</span><span class="cap">tamaño total</span></li>
+        <li><span class="num" id="sum-images">0</span><span class="cap">fotos e imágenes</span></li>
+        <li><span class="num" id="sum-videos">0</span><span class="cap">vídeos</span></li>
+        <li><span class="num" id="sum-large">0</span><span class="cap">archivos grandes</span></li>
+        <li><span class="num" id="sum-exact">0</span><span class="cap">duplicados exactos</span></li>
+        <li><span class="num" id="sum-suspect">0</span><span class="cap">posibles repetidos</span></li>
+      </ul>
+      <p class="showing" id="showing"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="titulo-lista">
+      <h2 id="titulo-lista">3. Tus archivos</h2>
+      <div class="empty" id="empty-state">
+        <p>Todavía no has elegido ningún archivo.</p>
+        <p>Elige fotos o vídeos arriba y aparecerán aquí con su nombre, tipo, tamaño y fecha.</p>
+      </div>
+      <ul class="grid" id="file-grid"></ul>
+    </section>
+
+    <section class="panel" aria-labelledby="titulo-ayuda">
+      <h2 id="titulo-ayuda">Cómo funciona y qué no hace</h2>
+      <ul class="notes">
+        <li><strong>Duplicado exacto:</strong> dos archivos son copias exactas cuando su huella digital SHA-256 es la misma. La huella se calcula en tu dispositivo, sin enviar el archivo a ningún sitio.</li>
+        <li><strong>Posible repetido:</strong> si tienen el mismo nombre y el mismo tamaño, pueden ser repetidos, pero eso no es seguro. Por eso se marcan solo como posibles, nunca como exactos.</li>
+        <li><strong>Si la huella no se puede calcular:</strong> algunos navegadores solo permiten SHA-256 en contextos seguros. Si pasa eso, la página te avisa y usa solo el aviso de posibles repetidos por nombre y tamaño.</li>
+        <li><strong>Archivos muy grandes:</strong> para cuidar la memoria, no se calcula la huella de archivos de más de 512 MB. Quedan marcados como no comprobados. La búsqueda va de uno en uno y puedes detenerla.</li>
+        <li><strong>Ahorro de tiempo:</strong> la huella solo se calcula en archivos que comparten tamaño con otro, porque dos copias exactas siempre pesan lo mismo.</li>
+        <li><strong>Nada se borra ni se mueve:</strong> este programa no puede borrar, mover, renombrar ni subir tus archivos. Si quieres borrar una copia, hazlo tú en tu galería o carpeta, con calma y revisando antes.</li>
+        <li><strong>Informe:</strong> el informe descargable incluye todos los archivos de la lista, no solo los que se ven con el filtro.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>Hecho para ElHossenlive · Funciona sin conexión una vez abierta la página · Tus archivos se quedan en tu dispositivo</p>
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+/* ===== Funciones puras (sin tocar la página): se pueden probar aparte ===== */
+
+var MAX_HASH_BYTES = 512 * 1024 * 1024;
+
+function formatBytes(bytes) {
+  if (typeof bytes !== "number" || !isFinite(bytes) || bytes < 0) {
+    return "No disponible";
+  }
+  if (bytes < 1024) {
+    return Math.round(bytes) + " B";
+  }
+  var units = ["KB", "MB", "GB", "TB", "PB"];
+  var value = bytes;
+  var unitIndex = -1;
+  while (value >= 1024 && unitIndex < units.length - 1) {
+    value = value / 1024;
+    unitIndex += 1;
+  }
+  var decimals = value >= 100 ? 0 : (value >= 10 ? 1 : 2);
+  var text = value.toFixed(decimals);
+  if (text.indexOf(".") !== -1) {
+    text = text.replace(/0+$/, "").replace(/\.$/, "");
+  }
+  return text.replace(".", ",") + " " + units[unitIndex];
+}
+
+function kindFromFile(name, type) {
+  var t = String(type || "").toLowerCase();
+  if (t.indexOf("image/") === 0) { return "imagen"; }
+  if (t.indexOf("video/") === 0) { return "video"; }
+  var lower = String(name || "").toLowerCase();
+  var imageExt = [".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".svg", ".heic", ".heif", ".avif"];
+  var videoExt = [".mp4", ".mov", ".webm", ".mkv", ".avi", ".m4v", ".3gp"];
+  var i;
+  for (i = 0; i < imageExt.length; i += 1) {
+    if (lower.endsWith(imageExt[i])) { return "imagen"; }
+  }
+  for (i = 0; i < videoExt.length; i += 1) {
+    if (lower.endsWith(videoExt[i])) { return "video"; }
+  }
+  return "otro";
+}
+
+function suspectKey(item) {
+  return String(item.size) + "::" + String(item.name || "").trim().toLowerCase();
+}
+
+function groupItems(items, keyFn) {
+  var map = new Map();
+  items.forEach(function (item) {
+    var key = keyFn(item);
+    if (key === null || key === undefined || key === "") { return; }
+    if (!map.has(key)) { map.set(key, []); }
+    map.get(key).push(item);
+  });
+  var groups = [];
+  map.forEach(function (group) {
+    if (group.length > 1) { groups.push(group); }
+  });
+  return groups;
+}
+
+function findExactDuplicateGroups(items) {
+  var withHash = items.filter(function (item) { return Boolean(item.hash); });
+  return groupItems(withHash, function (item) {
+    return String(item.size) + "::" + String(item.hash).toLowerCase();
+  });
+}
+
+function findSuspectGroups(items) {
+  return groupItems(items, suspectKey);
+}
+
+function isLarge(item, thresholdBytes) {
+  return typeof item.size === "number" && item.size >= thresholdBytes;
+}
+
+function summarizeItems(items, thresholdBytes) {
+  var summary = {
+    total: items.length,
+    totalBytes: 0,
+    images: 0,
+    videos: 0,
+    large: 0,
+    exactDuplicates: 0,
+    exactGroups: 0,
+    suspects: 0
+  };
+  items.forEach(function (item) {
+    summary.totalBytes += (typeof item.size === "number" && isFinite(item.size)) ? item.size : 0;
+    if (item.kind === "imagen") { summary.images += 1; }
+    if (item.kind === "video") { summary.videos += 1; }
+    if (isLarge(item, thresholdBytes)) { summary.large += 1; }
+    if (item.duplicateGroup) { summary.exactDuplicates += 1; }
+    if (item.suspectGroup) { summary.suspects += 1; }
+  });
+  summary.exactGroups = findExactDuplicateGroups(items).length;
+  return summary;
+}
+
+function sortItems(items, sortBy) {
+  var copy = items.slice();
+  function byName(a, b) {
+    return String(a.name || "").localeCompare(String(b.name || ""), "es", { sensitivity: "base" });
+  }
+  copy.sort(function (a, b) {
+    if (sortBy === "tamano-desc") { return (b.size - a.size) || byName(a, b); }
+    if (sortBy === "tamano-asc") { return (a.size - b.size) || byName(a, b); }
+    if (sortBy === "fecha-desc") { return ((b.lastModified || 0) - (a.lastModified || 0)) || byName(a, b); }
+    if (sortBy === "fecha-asc") { return ((a.lastModified || 0) - (b.lastModified || 0)) || byName(a, b); }
+    if (sortBy === "tipo") {
+      return String(a.type || a.kind || "").localeCompare(String(b.type || b.kind || ""), "es") || byName(a, b);
+    }
+    return byName(a, b);
+  });
+  return copy;
+}
+
+function formatDateForReport(timestamp) {
+  if (!timestamp || typeof timestamp !== "number" || !isFinite(timestamp)) {
+    return "No disponible";
+  }
+  var date = new Date(timestamp);
+  if (isNaN(date.getTime())) { return "No disponible"; }
+  return date.toISOString();
+}
+
+function duplicateLabel(item) {
+  if (item.duplicateGroup) { return "Duplicado exacto (grupo " + item.duplicateGroup + ")"; }
+  if (item.suspectGroup) { return "Posible repetido, sin confirmar (grupo " + item.suspectGroup + ")"; }
+  return "Sin duplicado detectado";
+}
+
+function hashStatusLabel(item) {
+  if (item.hash) { return item.hash; }
+  if (item.hashStatus === "no-disponible") { return "No calculada: el navegador o el contexto no permite SHA-256"; }
+  if (item.hashStatus === "demasiado-grande") { return "No calculada: archivo de más de 512 MB"; }
+  if (item.hashStatus === "error") { return "No calculada: hubo un error al leer el archivo"; }
+  if (item.hashStatus === "detenido") { return "No calculada: búsqueda detenida"; }
+  if (item.hashStatus === "no-necesaria") { return "No necesaria: ningún otro archivo pesa lo mismo"; }
+  return "Todavía no calculada";
+}
+
+function buildReportText(items, options) {
+  var opts = options || {};
+  var thresholdBytes = typeof opts.thresholdBytes === "number" ? opts.thresholdBytes : 10 * 1024 * 1024;
+  var generatedAt = opts.generatedAt || new Date().toISOString();
+  var summary = summarizeItems(items, thresholdBytes);
+  var lines = [];
+  lines.push("ElHossenlive · Informe del organizador de fotos y vídeos");
+  lines.push("Generado: " + generatedAt);
+  lines.push("");
+  lines.push("Este informe se creó en tu dispositivo. Ningún archivo fue subido, borrado ni movido.");
+  lines.push("");
+  lines.push("RESUMEN");
+  lines.push("- Archivos en la lista: " + summary.total);
+  lines.push("- Tamaño total: " + formatBytes(summary.totalBytes) + " (" + summary.totalBytes + " bytes)");
+  lines.push("- Fotos e imágenes: " + summary.images);
+  lines.push("- Vídeos: " + summary.videos);
+  lines.push("- Archivos grandes (desde " + formatBytes(thresholdBytes) + "): " + summary.large);
+  lines.push("- Duplicados exactos: " + summary.exactDuplicates + " en " + summary.exactGroups + " grupo(s)");
+  lines.push("- Posibles repetidos sin confirmar: " + summary.suspects);
+  lines.push("");
+  lines.push("ARCHIVOS");
+  if (items.length === 0) {
+    lines.push("(La lista estaba vacía.)");
+  }
+  items.forEach(function (item, index) {
+    lines.push("");
+    lines.push((index + 1) + ". " + item.name);
+    lines.push("   Tipo: " + (item.type || "No disponible") + " (" + item.kind + ")");
+    lines.push("   Tamaño: " + formatBytes(item.size) + " (" + item.size + " bytes)");
+    lines.push("   Fecha: " + formatDateForReport(item.lastModified));
+    lines.push("   Grande: " + (isLarge(item, thresholdBytes) ? "Sí" : "No"));
+    lines.push("   Duplicado: " + duplicateLabel(item));
+    lines.push("   Huella SHA-256: " + hashStatusLabel(item));
+  });
+  lines.push("");
+  lines.push("Nota: «Posible repetido» significa solo mismo nombre y mismo tamaño. No es una copia exacta confirmada.");
+  lines.push("Este programa nunca borra, mueve ni sube archivos. Revisa tú cada copia antes de borrar nada en tu dispositivo.");
+  return lines.join("\n") + "\n";
+}
+
+function escapeCsv(value) {
+  var text = String(value === null || value === undefined ? "" : value);
+  if (/[";\r\n]/.test(text)) {
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+  return text;
+}
+
+function buildReportCsv(items, options) {
+  var opts = options || {};
+  var thresholdBytes = typeof opts.thresholdBytes === "number" ? opts.thresholdBytes : 10 * 1024 * 1024;
+  var header = ["Nombre", "Tipo", "Clase", "Tamano_bytes", "Tamano_legible", "Fecha_ISO", "Grande", "Duplicado", "Huella_SHA256"];
+  var rows = [header.map(escapeCsv).join(";")];
+  items.forEach(function (item) {
+    rows.push([
+      item.name,
+      item.type || "No disponible",
+      item.kind,
+      item.size,
+      formatBytes(item.size),
+      formatDateForReport(item.lastModified),
+      isLarge(item, thresholdBytes) ? "Si" : "No",
+      duplicateLabel(item),
+      hashStatusLabel(item)
+    ].map(escapeCsv).join(";"));
+  });
+  return rows.join("\r\n") + "\r\n";
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    MAX_HASH_BYTES: MAX_HASH_BYTES,
+    formatBytes: formatBytes,
+    kindFromFile: kindFromFile,
+    suspectKey: suspectKey,
+    findExactDuplicateGroups: findExactDuplicateGroups,
+    findSuspectGroups: findSuspectGroups,
+    isLarge: isLarge,
+    summarizeItems: summarizeItems,
+    sortItems: sortItems,
+    formatDateForReport: formatDateForReport,
+    duplicateLabel: duplicateLabel,
+    hashStatusLabel: hashStatusLabel,
+    buildReportText: buildReportText,
+    buildReportCsv: buildReportCsv,
+    escapeCsv: escapeCsv
+  };
+}
+
+/* ===== Parte de la página (solo en el navegador) ===== */
+
+if (typeof document !== "undefined") {
+  (function initOrganizer() {
+    var items = [];
+    var nextId = 1;
+    var hashing = false;
+    var cancelHashing = false;
+
+    var fileInput = document.getElementById("file-input");
+    var dropzone = document.getElementById("dropzone");
+    var thresholdSelect = document.getElementById("threshold");
+    var filterSelect = document.getElementById("filter");
+    var sortSelect = document.getElementById("sort");
+    var hashButton = document.getElementById("hash-button");
+    var cancelHashButton = document.getElementById("cancel-hash-button");
+    var exportTxtButton = document.getElementById("export-txt");
+    var exportCsvButton = document.getElementById("export-csv");
+    var clearButton = document.getElementById("clear-button");
+    var statusEl = document.getElementById("status");
+    var progressRow = document.getElementById("progress-row");
+    var progressEl = document.getElementById("hash-progress");
+    var gridEl = document.getElementById("file-grid");
+    var emptyEl = document.getElementById("empty-state");
+    var showingEl = document.getElementById("showing");
+
+    function thresholdBytes() {
+      return Number(thresholdSelect.value) * 1024 * 1024;
+    }
+
+    function setStatus(message, isWarning) {
+      statusEl.textContent = message || "";
+      statusEl.className = isWarning ? "status warning" : "status";
+    }
+
+    function refreshGroups() {
+      items.forEach(function (item) {
+        item.duplicateGroup = 0;
+        item.suspectGroup = 0;
+      });
+      findExactDuplicateGroups(items).forEach(function (group, index) {
+        group.forEach(function (item) { item.duplicateGroup = index + 1; });
+      });
+      var suspectNumber = 0;
+      findSuspectGroups(items).forEach(function (group) {
+        var pending = group.filter(function (item) { return !item.duplicateGroup; });
+        if (pending.length < 2) { return; }
+        var allHashed = pending.every(function (item) { return Boolean(item.hash); });
+        if (allHashed) { return; }
+        suspectNumber += 1;
+        pending.forEach(function (item) { item.suspectGroup = suspectNumber; });
+      });
+    }
+
+    function visibleItems() {
+      var filter = filterSelect.value;
+      var threshold = thresholdBytes();
+      var filtered = items.filter(function (item) {
+        if (filter === "exactos") { return Boolean(item.duplicateGroup); }
+        if (filter === "sospechosos") { return Boolean(item.suspectGroup); }
+        if (filter === "grandes") { return isLarge(item, threshold); }
+        if (filter === "imagenes") { return item.kind === "imagen"; }
+        if (filter === "videos") { return item.kind === "video"; }
+        return true;
+      });
+      return sortItems(filtered, sortSelect.value);
+    }
+
+    function formatDateForScreen(timestamp) {
+      if (!timestamp) { return "No disponible"; }
+      var date = new Date(timestamp);
+      if (isNaN(date.getTime())) { return "No disponible"; }
+      return date.toLocaleString("es-ES", {
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit"
+      });
+    }
+
+    function kindLabel(kind) {
+      if (kind === "imagen") { return "Foto o imagen"; }
+      if (kind === "video") { return "Vídeo"; }
+      return "Otro";
+    }
+
+    function addMeta(list, label, value) {
+      var li = document.createElement("li");
+      var strong = document.createElement("strong");
+      strong.textContent = label + ": ";
+      li.appendChild(strong);
+      li.appendChild(document.createTextNode(value));
+      list.appendChild(li);
+      return li;
+    }
+
+    function addBadge(list, text, className) {
+      var li = document.createElement("li");
+      li.className = "badge" + (className ? " " + className : "");
+      li.textContent = text;
+      list.appendChild(li);
+    }
+
+    function renderCard(item) {
+      var threshold = thresholdBytes();
+      var card = document.createElement("li");
+      card.className = "card";
+
+      var preview = document.createElement("div");
+      preview.className = "preview";
+      if (item.kind === "imagen" && item.url) {
+        var img = document.createElement("img");
+        img.src = item.url;
+        img.alt = "Vista previa de " + item.name;
+        img.loading = "lazy";
+        img.addEventListener("error", function () {
+          preview.textContent = "Sin vista previa para este formato. El archivo sigue en tu dispositivo, sin cambios.";
+        });
+        preview.appendChild(img);
+      } else if (item.kind === "video" && item.url) {
+        var video = document.createElement("video");
+        video.src = item.url;
+        video.controls = true;
+        video.preload = "metadata";
+        video.playsInline = true;
+        video.setAttribute("aria-label", "Vídeo " + item.name);
+        video.addEventListener("error", function () {
+          preview.textContent = "Sin vista previa para este formato. El archivo sigue en tu dispositivo, sin cambios.";
+        });
+        preview.appendChild(video);
+      } else {
+        preview.textContent = "Sin vista previa";
+      }
+      card.appendChild(preview);
+
+      var body = document.createElement("div");
+      body.className = "card-body";
+
+      var title = document.createElement("p");
+      title.className = "file-name";
+      title.textContent = item.name;
+      body.appendChild(title);
+
+      var badges = document.createElement("ul");
+      badges.className = "badges";
+      addBadge(badges, kindLabel(item.kind), "");
+      if (isLarge(item, threshold)) { addBadge(badges, "Grande", "large"); }
+      if (item.duplicateGroup) {
+        addBadge(badges, "Duplicado exacto · grupo " + item.duplicateGroup, "exact");
+      } else if (item.suspectGroup) {
+        addBadge(badges, "Posible repetido · grupo " + item.suspectGroup, "suspect");
+      }
+      body.appendChild(badges);
+
+      var meta = document.createElement("ul");
+      meta.className = "meta";
+      addMeta(meta, "Tipo", item.type || "No disponible");
+      addMeta(meta, "Tamaño", formatBytes(item.size) + " (" + item.size + " bytes)");
+      addMeta(meta, "Fecha", formatDateForScreen(item.lastModified));
+      var hashLi = addMeta(meta, "Huella SHA-256", item.hash ? item.hash.slice(0, 16) + "…" : hashStatusLabel(item));
+      if (item.hash) {
+        hashLi.className = "hash";
+        hashLi.title = item.hash;
+      }
+      body.appendChild(meta);
+
+      var removeButton = document.createElement("button");
+      removeButton.type = "button";
+      removeButton.className = "remove";
+      removeButton.textContent = "Quitar de la lista";
+      removeButton.setAttribute("aria-label", "Quitar " + item.name + " de la lista. Esto no borra el archivo de tu dispositivo.");
+      removeButton.addEventListener("click", function () {
+        removeItem(item.id);
+      });
+      body.appendChild(removeButton);
+
+      card.appendChild(body);
+      return card;
+    }
+
+    function render() {
+      refreshGroups();
+      var summary = summarizeItems(items, thresholdBytes());
+      document.getElementById("sum-total").textContent = String(summary.total);
+      document.getElementById("sum-size").textContent = formatBytes(summary.totalBytes);
+      document.getElementById("sum-images").textContent = String(summary.images);
+      document.getElementById("sum-videos").textContent = String(summary.videos);
+      document.getElementById("sum-large").textContent = String(summary.large);
+      document.getElementById("sum-exact").textContent = String(summary.exactDuplicates);
+      document.getElementById("sum-suspect").textContent = String(summary.suspects);
+
+      var visible = visibleItems();
+      gridEl.textContent = "";
+      visible.forEach(function (item) {
+        gridEl.appendChild(renderCard(item));
+      });
+      emptyEl.hidden = items.length > 0;
+      if (items.length === 0) {
+        showingEl.textContent = "";
+      } else if (visible.length === 0) {
+        showingEl.textContent = "Ningún archivo cumple este filtro. En la lista hay " + items.length + " archivo(s).";
+      } else {
+        showingEl.textContent = "Mostrando " + visible.length + " de " + items.length + " archivo(s).";
+      }
+
+      var hasItems = items.length > 0;
+      hashButton.disabled = !hasItems || hashing;
+      exportTxtButton.disabled = !hasItems;
+      exportCsvButton.disabled = !hasItems;
+      clearButton.disabled = !hasItems || hashing;
+    }
+
+    function addFiles(fileList) {
+      var files = Array.prototype.slice.call(fileList || []);
+      if (files.length === 0) { return; }
+      var added = 0;
+      var rejected = 0;
+      files.forEach(function (file) {
+        var kind = kindFromFile(file.name, file.type);
+        if (kind === "otro") {
+          rejected += 1;
+          return;
+        }
+        var url = null;
+        try {
+          url = URL.createObjectURL(file);
+        } catch (error) {
+          url = null;
+        }
+        items.push({
+          id: nextId,
+          file: file,
+          name: file.name,
+          type: file.type || "",
+          kind: kind,
+          size: file.size,
+          lastModified: file.lastModified || 0,
+          url: url,
+          hash: "",
+          hashStatus: "",
+          duplicateGroup: 0,
+          suspectGroup: 0
+        });
+        nextId += 1;
+        added += 1;
+      });
+      render();
+      var message = "Añadidos " + added + " archivo(s) a la lista. Nada se ha subido, borrado ni movido.";
+      if (rejected > 0) {
+        message += " Se ignoraron " + rejected + " archivo(s) que no parecen fotos ni vídeos.";
+      }
+      if (added > 0) {
+        message += " Pulsa «Buscar duplicados exactos» cuando quieras comprobar copias exactas.";
+      }
+      setStatus(message, rejected > 0);
+    }
+
+    function removeItem(id) {
+      var index = items.findIndex(function (item) { return item.id === id; });
+      if (index === -1) { return; }
+      var removed = items.splice(index, 1)[0];
+      if (removed.url) { URL.revokeObjectURL(removed.url); }
+      render();
+      setStatus("«" + removed.name + "» ya no está en la lista de esta página. El archivo sigue en tu dispositivo: no se ha borrado nada.", false);
+    }
+
+    function clearAll() {
+      items.forEach(function (item) {
+        if (item.url) { URL.revokeObjectURL(item.url); }
+      });
+      items = [];
+      fileInput.value = "";
+      progressRow.hidden = true;
+      progressEl.value = 0;
+      render();
+      setStatus("Lista limpia. Tus archivos siguen en tu dispositivo: no se ha borrado, movido ni subido nada.", false);
+    }
+
+    function bufferToHex(buffer) {
+      var bytes = new Uint8Array(buffer);
+      var hex = "";
+      for (var i = 0; i < bytes.length; i += 1) {
+        hex += bytes[i].toString(16).padStart(2, "0");
+      }
+      return hex;
+    }
+
+    function hashAvailable() {
+      return Boolean(window.crypto && window.crypto.subtle && window.crypto.subtle.digest);
+    }
+
+    async function calculateHashes() {
+      if (hashing || items.length === 0) { return; }
+
+      if (!hashAvailable()) {
+        items.forEach(function (item) {
+          if (!item.hash) { item.hashStatus = "no-disponible"; }
+        });
+        render();
+        setStatus("Este navegador o este contexto no permite calcular la huella SHA-256, así que no se puede confirmar ningún duplicado exacto aquí. Solo se marcan posibles repetidos por mismo nombre y mismo tamaño. Prueba abriendo la página en un contexto seguro, por ejemplo en tu propio ordenador con un servidor local.", true);
+        return;
+      }
+
+      var sizeGroups = groupItems(items, function (item) { return String(item.size); });
+      var candidateIds = new Set();
+      sizeGroups.forEach(function (group) {
+        group.forEach(function (item) { candidateIds.add(item.id); });
+      });
+
+      var toHash = [];
+      var skippedLarge = 0;
+      items.forEach(function (item) {
+        if (item.hash) { return; }
+        if (!candidateIds.has(item.id)) {
+          item.hashStatus = "no-necesaria";
+          return;
+        }
+        if (item.size > MAX_HASH_BYTES) {
+          item.hashStatus = "demasiado-grande";
+          skippedLarge += 1;
+          return;
+        }
+        toHash.push(item);
+      });
+
+      if (toHash.length === 0) {
+        render();
+        if (skippedLarge > 0) {
+          setStatus("No se calculó ninguna huella nueva: los archivos que comparten tamaño superan 512 MB y se dejan sin comprobar para cuidar la memoria. Quedan solo como posibles repetidos si coinciden nombre y tamaño.", true);
+        } else {
+          setStatus("No hace falta calcular huellas: ningún archivo comparte tamaño con otro, o ya estaban calculadas. Sin el mismo tamaño no puede haber copias exactas.", false);
+        }
+        return;
+      }
+
+      hashing = true;
+      cancelHashing = false;
+      cancelHashButton.hidden = false;
+      progressRow.hidden = false;
+      progressEl.max = toHash.length;
+      progressEl.value = 0;
+      progressEl.textContent = "0 de " + toHash.length;
+      render();
+
+      var done = 0;
+      var errors = 0;
+      for (var i = 0; i < toHash.length; i += 1) {
+        var item = toHash[i];
+        if (cancelHashing) {
+          item.hashStatus = "detenido";
+          continue;
+        }
+        setStatus("Calculando huella " + (i + 1) + " de " + toHash.length + ": " + item.name + " (" + formatBytes(item.size) + "). Se hace de uno en uno, en tu dispositivo.", false);
+        try {
+          var buffer = await item.file.arrayBuffer();
+          var digest = await window.crypto.subtle.digest("SHA-256", buffer);
+          item.hash = bufferToHex(digest);
+          item.hashStatus = "";
+          done += 1;
+        } catch (error) {
+          item.hashStatus = "error";
+          errors += 1;
+        }
+        progressEl.value = i + 1;
+        progressEl.textContent = (i + 1) + " de " + toHash.length;
+        await new Promise(function (resolve) { setTimeout(resolve, 0); });
+      }
+
+      hashing = false;
+      cancelHashButton.hidden = true;
+      render();
+
+      var summary = summarizeItems(items, thresholdBytes());
+      var message;
+      if (cancelHashing) {
+        message = "Búsqueda detenida. Se calcularon " + done + " huella(s); el resto queda sin comprobar y solo puede marcarse como posible repetido.";
+      } else {
+        message = "Búsqueda terminada. Huellas calculadas: " + done + ". Duplicados exactos: " + summary.exactDuplicates + " en " + summary.exactGroups + " grupo(s). Posibles repetidos sin confirmar: " + summary.suspects + ".";
+      }
+      if (skippedLarge > 0) {
+        message += " Se dejaron sin huella " + skippedLarge + " archivo(s) de más de 512 MB para cuidar la memoria.";
+      }
+      if (errors > 0) {
+        message += " Hubo errores al leer " + errors + " archivo(s); quedan sin confirmar.";
+      }
+      message += " Nada se ha borrado, movido ni subido.";
+      setStatus(message, cancelHashing || errors > 0 || skippedLarge > 0);
+    }
+
+    function downloadReport(kind) {
+      if (items.length === 0) { return; }
+      var ordered = sortItems(items, sortSelect.value);
+      var isCsv = kind === "csv";
+      var content = isCsv
+        ? buildReportCsv(ordered, { thresholdBytes: thresholdBytes() })
+        : buildReportText(ordered, { thresholdBytes: thresholdBytes() });
+      var blob = new Blob(["\ufeff" + content], {
+        type: isCsv ? "text/csv;charset=utf-8" : "text/plain;charset=utf-8"
+      });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement("a");
+      link.href = url;
+      link.download = isCsv ? "elhossenlive-informe-fotos.csv" : "elhossenlive-informe-fotos.txt";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      setStatus("Informe descargado con los " + items.length + " archivo(s) de la lista. Tus fotos y vídeos no se han subido, borrado ni movido.", false);
+    }
+
+    fileInput.addEventListener("change", function () {
+      addFiles(fileInput.files);
+      fileInput.value = "";
+    });
+
+    ["dragenter", "dragover"].forEach(function (eventName) {
+      dropzone.addEventListener(eventName, function (event) {
+        event.preventDefault();
+        dropzone.classList.add("dragging");
+      });
+    });
+    ["dragleave", "drop"].forEach(function (eventName) {
+      dropzone.addEventListener(eventName, function (event) {
+        event.preventDefault();
+        dropzone.classList.remove("dragging");
+      });
+    });
+    dropzone.addEventListener("drop", function (event) {
+      if (event.dataTransfer) { addFiles(event.dataTransfer.files); }
+    });
+    document.addEventListener("dragover", function (event) { event.preventDefault(); });
+    document.addEventListener("drop", function (event) { event.preventDefault(); });
+
+    thresholdSelect.addEventListener("change", render);
+    filterSelect.addEventListener("change", render);
+    sortSelect.addEventListener("change", render);
+    hashButton.addEventListener("click", calculateHashes);
+    cancelHashButton.addEventListener("click", function () {
+      cancelHashing = true;
+      setStatus("Deteniendo la búsqueda después del archivo actual…", false);
+    });
+    exportTxtButton.addEventListener("click", function () { downloadReport("txt"); });
+    exportCsvButton.addEventListener("click", function () { downloadReport("csv"); });
+    clearButton.addEventListener("click", clearAll);
+
+    render();
+    if (!hashAvailable()) {
+      setStatus("Aviso: este navegador o este contexto no permite calcular la huella SHA-256. Podrás ver tamaños y posibles repetidos por nombre y tamaño, pero no confirmar duplicados exactos aquí.", true);
+    }
+  })();
+}
+</script>
+</body>
+</html>
