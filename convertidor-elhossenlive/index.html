@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convertidor ElHossenlive — Cambia tus imágenes</title>
+<meta name="description" content="Convierte imágenes a PNG, JPG o WebP y cambia su tamaño. Todo en tu aparato, sin subir nada a internet.">
+<style>
+  :root{
+    --fondo:#0d1020; --tarjeta:#171b31; --tarjeta2:#1f2442; --texto:#f4f6ff;
+    --suave:#b9c0dd; --rojo:#c1272d; --verde:#006233; --neon:#37e0a0;
+    --acento:#ffd166; --borde:#323a63; --radio:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:radial-gradient(900px 500px at 15% -10%,#26305e 0,transparent 60%),
+               radial-gradient(800px 500px at 110% 0,#0b3d2a 0,transparent 55%),var(--fondo);
+    color:var(--texto);line-height:1.5}
+  header,main,footer{max-width:980px;margin:0 auto;padding:16px}
+  header{text-align:center;padding-top:28px}
+  h1{margin:0;font-size:clamp(1.7rem,5vw,2.6rem)}
+  h1 .rojo{color:#ff6b6b} h1 .verde{color:var(--neon)}
+  .subtitulo{color:var(--suave);margin:6px auto 0;max-width:660px}
+  section.tarjeta{background:var(--tarjeta);border:1px solid var(--borde);
+    border-radius:var(--radio);padding:18px;margin-bottom:18px}
+  h2{font-size:1.1rem;margin:0 0 12px}
+  label{display:block;font-weight:600;margin:14px 0 6px}
+  label:first-of-type{margin-top:0}
+  .ayuda{color:var(--suave);font-size:.88rem;margin:4px 0 0;font-weight:400}
+  input[type="number"],select{width:100%;padding:11px 12px;border-radius:10px;
+    border:1px solid var(--borde);background:var(--tarjeta2);color:var(--texto);font:inherit}
+  input[type="range"]{width:100%;accent-color:var(--neon);height:32px}
+  input[type="color"]{width:64px;height:42px;border:1px solid var(--borde);
+    border-radius:10px;background:var(--tarjeta2);padding:4px;cursor:pointer}
+  input[type="file"]{width:100%;padding:14px;border:2px dashed var(--borde);
+    border-radius:12px;background:var(--tarjeta2);color:var(--texto);font:inherit}
+  input[type="checkbox"]{width:22px;height:22px;accent-color:var(--neon);
+    vertical-align:-5px;margin-right:8px}
+  .fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .opciones{display:flex;gap:8px;flex-wrap:wrap}
+  .opciones button{flex:1;min-width:96px}
+  button{font:inherit;font-weight:700;cursor:pointer;border-radius:12px;
+    border:1px solid var(--borde);background:var(--tarjeta2);color:var(--texto);
+    padding:11px 14px;min-height:48px}
+  button:hover{border-color:var(--neon)}
+  button[aria-pressed="true"]{background:var(--verde);border-color:var(--neon);color:#fff}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.principal{background:linear-gradient(90deg,var(--rojo),#e63946);
+    border-color:#ff8fa3;color:#fff;width:100%;font-size:1.05rem;margin-top:18px}
+  a.descarga{display:inline-block;font-weight:700;text-decoration:none;
+    background:var(--verde);border:1px solid var(--neon);color:#fff;
+    border-radius:12px;padding:11px 16px;min-height:48px}
+  :focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+  ul.lista{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+  li.ficha{display:flex;gap:14px;align-items:center;flex-wrap:wrap;
+    background:var(--tarjeta2);border:1px solid var(--borde);
+    border-radius:12px;padding:12px}
+  li.ficha img{width:72px;height:72px;object-fit:cover;border-radius:10px;
+    border:1px solid var(--borde);background:
+    repeating-conic-gradient(#2a2f52 0% 25%,#1c2140 0% 50%) 0 0/16px 16px}
+  .datos{flex:1;min-width:190px;word-break:break-word}
+  .datos strong{display:block}
+  .datos span{color:var(--suave);font-size:.92rem}
+  .aviso{background:#3a2c10;border:1px solid #8a6d1f;border-radius:12px;
+    padding:12px 14px;margin-top:14px}
+  .aviso.verde{background:#123324;border-color:#1f6b4a}
+  footer{color:var(--suave);text-align:center;font-size:.92rem;padding-bottom:32px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔄 Convertidor <span class="rojo">El</span><span class="verde">Hossenlive</span></h1>
+  <p class="subtitulo">Cambia tus imágenes a <strong>PNG, JPG o WebP</strong> y hazlas más
+  grandes o más pequeñas. Todo pasa en tu móvil u ordenador:
+  <strong>ninguna foto se sube a internet</strong>.</p>
+</header>
+
+<main>
+  <section class="tarjeta" aria-labelledby="titulo-elegir">
+    <h2 id="titulo-elegir">1. Elige tus imágenes</h2>
+    <label for="archivos">Fotos o imágenes (puedes elegir varias)</label>
+    <input type="file" id="archivos" accept="image/*" multiple
+      aria-describedby="ayuda-archivos">
+    <p class="ayuda" id="ayuda-archivos">Sirven los formatos que tu navegador sepa abrir,
+    como JPG, PNG, WebP, GIF o BMP. Si eliges un GIF con movimiento, se guarda solo la primera imagen.</p>
+    <ul class="lista" id="lista-originales" aria-live="polite"></ul>
+  </section>
+
+  <section class="tarjeta" aria-labelledby="titulo-ajustes">
+    <h2 id="titulo-ajustes">2. Elige cómo quieres el resultado</h2>
+
+    <label id="etiqueta-formato">Formato nuevo</label>
+    <div class="opciones" role="group" aria-labelledby="etiqueta-formato">
+      <button type="button" data-formato="png" aria-pressed="true">PNG<br><small>calidad total</small></button>
+      <button type="button" data-formato="jpg" aria-pressed="false">JPG<br><small>pesa poco</small></button>
+      <button type="button" data-formato="webp" aria-pressed="false" id="boton-webp">WebP<br><small>moderno y ligero</small></button>
+    </div>
+    <p class="ayuda" id="aviso-webp" role="status"></p>
+
+    <label for="modo-tamano">Tamaño nuevo</label>
+    <select id="modo-tamano">
+      <option value="original" selected>Igual que la original</option>
+      <option value="porcentaje">Por porcentaje (%)</option>
+      <option value="medidas">Por ancho y alto (píxeles)</option>
+    </select>
+
+    <div id="zona-porcentaje" hidden>
+      <label for="porcentaje">Porcentaje: <span id="valor-porcentaje">50%</span></label>
+      <input type="range" id="porcentaje" min="5" max="300" step="5" value="50">
+      <p class="ayuda">50% = mitad de tamaño. 200% = el doble (puede verse un poco borroso).</p>
+    </div>
+
+    <div id="zona-medidas" hidden>
+      <div class="fila">
+        <div>
+          <label for="ancho">Ancho nuevo (píxeles)</label>
+          <input type="number" id="ancho" min="1" max="12000" step="1" placeholder="Ejemplo: 1080">
+        </div>
+        <div>
+          <label for="alto">Alto nuevo (píxeles)</label>
+          <input type="number" id="alto" min="1" max="12000" step="1" placeholder="Ejemplo: 1080">
+        </div>
+      </div>
+      <label for="mantener-proporcion">
+        <input type="checkbox" id="mantener-proporcion" checked>
+        Mantener la proporción (que no se deforme)
+      </label>
+      <p class="ayuda">Con la proporción puesta, basta escribir el ancho o el alto:
+      el otro lado se calcula solo. Si escribes los dos, la imagen entra dentro de ese
+      tamaño sin deformarse.</p>
+    </div>
+
+    <div id="zona-calidad" hidden>
+      <label for="calidad">Calidad: <span id="valor-calidad">85%</span></label>
+      <input type="range" id="calidad" min="10" max="100" step="1" value="85">
+      <p class="ayuda">Más calidad = imagen más bonita pero archivo más pesado.
+      85% va muy bien casi siempre. (El PNG no usa este control: siempre guarda todo.)</p>
+    </div>
+
+    <div id="zona-fondo" hidden>
+      <label for="color-fondo">Color de fondo para el JPG</label>
+      <input type="color" id="color-fondo" value="#ffffff"
+        aria-describedby="ayuda-fondo">
+      <p class="ayuda" id="ayuda-fondo">El JPG no guarda transparencias. Si tu imagen tiene
+      partes transparentes, se pintan de este color.</p>
+    </div>
+
+    <button type="button" class="principal" id="convertir" disabled>✨ Convertir imágenes</button>
+    <p class="ayuda" id="estado" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="tarjeta" aria-labelledby="titulo-resultados" id="seccion-resultados" hidden>
+    <h2 id="titulo-resultados">3. Descarga tus imágenes nuevas</h2>
+    <p class="ayuda">Descarga cada imagen con su botón, una a una.</p>
+    <ul class="lista" id="lista-resultados"></ul>
+  </section>
+
+  <section class="tarjeta" aria-labelledby="titulo-video">
+    <h2 id="titulo-video">¿Y los vídeos y la música? 🎬🎵</h2>
+    <p>Esta versión convierte <strong>solo imágenes</strong>. Convertir vídeo o audio de verdad
+    necesita programas muy pesados que no caben en una sola página sencilla sin usar
+    librerías de fuera, y aquí no queremos cargar nada de internet ni subir tus archivos
+    a ningún servidor. Por eso preferimos hacerlo bien con imágenes y decirlo claro.</p>
+    <div class="aviso verde">🔒 Tu privacidad: tus imágenes nunca salen de tu aparato.
+    Puedes usar esta página sin conexión una vez abierta.</div>
+  </section>
+</main>
+
+<footer>Hecho con ❤️ para ElHossenlive · Fútbol de Marruecos y gaming · Sin marcas de terceros</footer>
+
+<script>
+"use strict";
+/* ===== Funciones puras (se pueden probar sin navegador) ===== */
+// PURE-START
+var FORMATOS = {
+  png:  { mime: "image/png",  extension: "png" },
+  jpg:  { mime: "image/jpeg", extension: "jpg" },
+  webp: { mime: "image/webp", extension: "webp" }
+};
+/* Calcula el tamaño final. ajustes: {modo, porcentaje, ancho, alto, mantener} */
+function calcularTamano(anchoOrig, altoOrig, ajustes) {
+  anchoOrig = Math.max(1, Math.round(anchoOrig));
+  altoOrig = Math.max(1, Math.round(altoOrig));
+  ajustes = ajustes || {};
+  if (ajustes.modo === "porcentaje") {
+    var p = Number(ajustes.porcentaje);
+    if (!(p > 0)) p = 100;
+    return {
+      ancho: Math.max(1, Math.round(anchoOrig * p / 100)),
+      alto: Math.max(1, Math.round(altoOrig * p / 100))
+    };
+  }
+  if (ajustes.modo === "medidas") {
+    var a = Number(ajustes.ancho), b = Number(ajustes.alto);
+    var hayA = a > 0, hayB = b > 0;
+    if (!hayA && !hayB) return { ancho: anchoOrig, alto: altoOrig };
+    if (ajustes.mantener) {
+      var escala;
+      if (hayA && hayB) escala = Math.min(a / anchoOrig, b / altoOrig);
+      else if (hayA) escala = a / anchoOrig;
+      else escala = b / altoOrig;
+      return {
+        ancho: Math.max(1, Math.round(anchoOrig * escala)),
+        alto: Math.max(1, Math.round(altoOrig * escala))
+      };
+    }
+    return {
+      ancho: hayA ? Math.max(1, Math.round(a)) : anchoOrig,
+      alto: hayB ? Math.max(1, Math.round(b)) : altoOrig
+    };
+  }
+  return { ancho: anchoOrig, alto: altoOrig };
+}
+function nombreSalida(nombreOriginal, formato) {
+  var base = String(nombreOriginal || "imagen").replace(/\.[^.]+$/, "");
+  if (!base) base = "imagen";
+  var ext = (FORMATOS[formato] || FORMATOS.png).extension;
+  return base + "-elhossenlive." + ext;
+}
+function formatearPeso(bytes) {
+  if (!(bytes >= 0)) return "?";
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1).replace(".", ",") + " KB";
+  return (bytes / (1024 * 1024)).toFixed(2).replace(".", ",") + " MB";
+}
+// PURE-END
+
+var $ = function (id) { return document.getElementById(id); };
+var estado = { formato: "png", imagenes: [], webpSoportado: false };
+
+/* Detectar soporte real de WebP: algunos navegadores devuelven PNG en silencio. */
+function detectarWebP() {
+  try {
+    var c = document.createElement("canvas");
+    c.width = 2; c.height = 2;
+    return c.toDataURL("image/webp").indexOf("data:image/webp") === 0;
+  } catch (e) { return false; }
+}
+estado.webpSoportado = detectarWebP();
+if (!estado.webpSoportado) {
+  $("boton-webp").disabled = true;
+  $("aviso-webp").textContent =
+    "⚠️ Tu navegador no puede crear imágenes WebP, así que ese botón está apagado. " +
+    "Usa PNG o JPG, que funcionan siempre.";
+} else {
+  $("aviso-webp").textContent = "✅ Tu navegador sí puede crear PNG, JPG y WebP.";
+}
+
+/* ===== Elegir imágenes ===== */
+function limpiarUrls(lista) {
+  lista.forEach(function (item) { if (item.url) URL.revokeObjectURL(item.url); });
+}
+$("archivos").addEventListener("change", function () {
+  limpiarUrls(estado.imagenes);
+  estado.imagenes = [];
+  $("lista-originales").innerHTML = "";
+  $("lista-resultados").innerHTML = "";
+  $("seccion-resultados").hidden = true;
+  var archivos = Array.prototype.slice.call($("archivos").files || []);
+  if (!archivos.length) { $("convertir").disabled = true; return; }
+  $("estado").textContent = "Abriendo tus imágenes…";
+  var pendientes = archivos.length;
+  archivos.forEach(function (archivo) {
+    var url = URL.createObjectURL(archivo);
+    var img = new Image();
+    img.onload = function () {
+      estado.imagenes.push({
+        archivo: archivo, img: img, url: url,
+        ancho: img.naturalWidth, alto: img.naturalHeight
+      });
+      mostrarOriginales();
+      if (--pendientes === 0) terminarCarga();
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      mostrarError(archivo.name);
+      if (--pendientes === 0) terminarCarga();
+    };
+    img.src = url;
+  });
+  function terminarCarga() {
+    $("convertir").disabled = estado.imagenes.length === 0;
+    $("estado").textContent = estado.imagenes.length
+      ? "Listo: " + estado.imagenes.length + " imagen(es) preparada(s). Elige el formato y pulsa Convertir."
+      : "No se pudo abrir ninguna imagen. Prueba con JPG o PNG.";
+  }
+});
+function mostrarOriginales() {
+  var ul = $("lista-originales"); ul.innerHTML = "";
+  estado.imagenes.forEach(function (item) {
+    var li = document.createElement("li"); li.className = "ficha";
+    var img = document.createElement("img");
+    img.src = item.url; img.alt = "Vista previa de " + item.archivo.name;
+    var datos = document.createElement("div"); datos.className = "datos";
+    var nombre = document.createElement("strong"); nombre.textContent = item.archivo.name;
+    var info = document.createElement("span");
+    info.textContent = item.ancho + " × " + item.alto + " píxeles · " +
+      formatearPeso(item.archivo.size);
+    datos.appendChild(nombre); datos.appendChild(info);
+    li.appendChild(img); li.appendChild(datos); ul.appendChild(li);
+  });
+}
+function mostrarError(nombre) {
+  var li = document.createElement("li"); li.className = "ficha";
+  var datos = document.createElement("div"); datos.className = "datos";
+  var fuerte = document.createElement("strong"); fuerte.textContent = nombre;
+  var info = document.createElement("span");
+  info.textContent = "⚠️ Tu navegador no pudo abrir esta imagen, así que se salta.";
+  datos.appendChild(fuerte); datos.appendChild(info);
+  li.appendChild(datos); $("lista-originales").appendChild(li);
+}
+
+/* ===== Ajustes ===== */
+document.querySelectorAll("button[data-formato]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    if (b.disabled) return;
+    document.querySelectorAll("button[data-formato]").forEach(function (o) {
+      o.setAttribute("aria-pressed", o === b ? "true" : "false");
+    });
+    estado.formato = b.getAttribute("data-formato");
+    actualizarZonas();
+  });
+});
+function actualizarZonas() {
+  var modo = $("modo-tamano").value;
+  $("zona-porcentaje").hidden = modo !== "porcentaje";
+  $("zona-medidas").hidden = modo !== "medidas";
+  $("zona-calidad").hidden = estado.formato === "png";
+  $("zona-fondo").hidden = estado.formato !== "jpg";
+}
+$("modo-tamano").addEventListener("change", actualizarZonas);
+$("porcentaje").addEventListener("input", function () {
+  $("valor-porcentaje").textContent = $("porcentaje").value + "%";
+});
+$("calidad").addEventListener("input", function () {
+  $("valor-calidad").textContent = $("calidad").value + "%";
+});
+actualizarZonas();
+
+/* ===== Convertir ===== */
+$("convertir").addEventListener("click", function () {
+  if (!estado.imagenes.length) return;
+  if (estado.formato === "webp" && !estado.webpSoportado) {
+    $("estado").textContent = "Tu navegador no puede crear WebP. Elige PNG o JPG.";
+    return;
+  }
+  var ajustes = {
+    modo: $("modo-tamano").value,
+    porcentaje: Number($("porcentaje").value),
+    ancho: Number($("ancho").value),
+    alto: Number($("alto").value),
+    mantener: $("mantener-proporcion").checked
+  };
+  var formato = FORMATOS[estado.formato];
+  var calidad = Number($("calidad").value) / 100;
+  var ul = $("lista-resultados"); ul.innerHTML = "";
+  $("seccion-resultados").hidden = false;
+  $("estado").textContent = "Convirtiendo…";
+  var hechas = 0;
+
+  estado.imagenes.forEach(function (item) {
+    var tam = calcularTamano(item.ancho, item.alto, ajustes);
+    var lienzo = document.createElement("canvas");
+    lienzo.width = tam.ancho; lienzo.height = tam.alto;
+    var c = lienzo.getContext("2d");
+    if (estado.formato === "jpg") {
+      c.fillStyle = $("color-fondo").value;
+      c.fillRect(0, 0, tam.ancho, tam.alto);
+    }
+    c.imageSmoothingEnabled = true;
+    c.imageSmoothingQuality = "high";
+    c.drawImage(item.img, 0, 0, tam.ancho, tam.alto);
+
+    var nombre = nombreSalida(item.archivo.name, estado.formato);
+    function mostrarResultado(blob) {
+      hechas++;
+      var li = document.createElement("li"); li.className = "ficha";
+      var datos = document.createElement("div"); datos.className = "datos";
+      var fuerte = document.createElement("strong"); fuerte.textContent = nombre;
+      var info = document.createElement("span");
+      if (blob) {
+        var url = URL.createObjectURL(blob);
+        var img = document.createElement("img");
+        img.src = url; img.alt = "Vista previa de " + nombre;
+        info.textContent = tam.ancho + " × " + tam.alto + " píxeles · " +
+          formatearPeso(blob.size) + " (antes " + formatearPeso(item.archivo.size) + ")";
+        var enlace = document.createElement("a");
+        enlace.className = "descarga"; enlace.href = url; enlace.download = nombre;
+        enlace.textContent = "⬇️ Descargar";
+        enlace.setAttribute("aria-label", "Descargar " + nombre);
+        li.appendChild(img);
+        datos.appendChild(fuerte); datos.appendChild(info);
+        li.appendChild(datos); li.appendChild(enlace);
+      } else {
+        info.textContent = "⚠️ No se pudo convertir esta imagen en tu navegador.";
+        datos.appendChild(fuerte); datos.appendChild(info);
+        li.appendChild(datos);
+      }
+      ul.appendChild(li);
+      if (hechas === estado.imagenes.length) {
+        $("estado").textContent = "✅ ¡Hecho! Descarga cada imagen con su botón.";
+      }
+    }
+    if (lienzo.toBlob) {
+      lienzo.toBlob(function (blob) {
+        // Si el navegador no soporta el formato, puede devolver otro: se comprueba.
+        if (blob && blob.type && blob.type !== formato.mime) mostrarResultado(null);
+        else mostrarResultado(blob);
+      }, formato.mime, estado.formato === "png" ? undefined : calidad);
+    } else {
+      try {
+        var datosUrl = lienzo.toDataURL(formato.mime,
+          estado.formato === "png" ? undefined : calidad);
+        if (datosUrl.indexOf("data:" + formato.mime) !== 0) { mostrarResultado(null); return; }
+        var binario = atob(datosUrl.split(",")[1]);
+        var bytes = new Uint8Array(binario.length);
+        for (var i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
+        mostrarResultado(new Blob([bytes], { type: formato.mime }));
+      } catch (e) { mostrarResultado(null); }
+    }
+  });
+});
+</script>
+</body>
+</html>
