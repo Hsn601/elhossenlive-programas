@@ -1,0 +1,16 @@
+# Archivos del sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Dependencias y salidas de construcción (estos programas no las necesitan)
+node_modules/
+dist/
+build/
+
+# Archivos personales que no deben subirse
+*.log
+.env
+.env.*
