@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fútbol Marruecos · ElHossenlive</title>
+<meta name="description" content="Próximos partidos conocidos de Marruecos, cuenta atrás por días y recordatorio de calendario.">
+<style>
+  :root{
+    --rojo:#b51f2a; --rojo-oscuro:#7d1220; --verde:#087443; --verde-oscuro:#055c34;
+    --fondo:#fff8ec; --tarjeta:#ffffff; --texto:#26211d; --suave:#655c52;
+    --arena:#f4e4c4; --borde:#e5d3b5; --foco:#005fcc;
+    --sombra:0 12px 30px rgba(90,35,20,.16); --radio:20px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; color:var(--texto); line-height:1.55;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(8,116,67,.13) 0 90px, transparent 91px),
+      radial-gradient(circle at 88% 22%, rgba(181,31,42,.12) 0 110px, transparent 111px),
+      var(--fondo);
+  }
+  :focus-visible{outline:3px solid var(--foco); outline-offset:3px; border-radius:6px}
+  .cabecera{
+    color:#fff; text-align:center; padding:2.4rem 1rem 2rem;
+    background:linear-gradient(135deg,var(--rojo-oscuro) 0%,var(--rojo) 48%,var(--verde-oscuro) 115%);
+  }
+  .marca{margin:0; font-weight:750; letter-spacing:.07em; text-transform:uppercase; font-size:.85rem}
+  .estrella{font-size:2.4rem; line-height:1; color:#b9f2cf; margin:.35rem 0 0}
+  h1{margin:.2rem 0 .45rem; font-size:clamp(2.1rem,6vw,3.4rem); line-height:1.08}
+  .cabecera p{max-width:44rem; margin:.35rem auto}
+  main{max-width:980px; margin:0 auto; padding:1.3rem 1rem 3rem}
+  .aviso{
+    background:#fff; border:1px solid var(--borde); border-left:6px solid var(--verde);
+    border-radius:14px; padding:1rem; box-shadow:var(--sombra);
+  }
+  .aviso p{margin:.25rem 0}
+  h2{font-size:1.55rem; margin:1.7rem 0 .7rem}
+  .rejilla{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr)); gap:1rem}
+  .partido{
+    background:var(--tarjeta); border:1px solid var(--borde); border-radius:var(--radio);
+    padding:1.2rem; box-shadow:var(--sombra); overflow:hidden; position:relative;
+  }
+  .partido::before{
+    content:""; position:absolute; inset:0 0 auto 0; height:8px;
+    background:linear-gradient(90deg,var(--rojo) 0 50%,var(--verde) 50% 100%);
+  }
+  .equipos{font-size:clamp(1.45rem,4vw,2rem); font-weight:800; line-height:1.2; margin:.45rem 0 .6rem}
+  .equipos .contra{color:var(--suave); font-size:.62em; font-weight:700}
+  .fecha{font-size:1.08rem; font-weight:700; margin:.35rem 0}
+  .hora{
+    display:inline-block; background:var(--arena); border-radius:999px;
+    padding:.18rem .75rem; font-weight:750; color:#654a10;
+  }
+  .cuenta{
+    display:flex; align-items:center; gap:1rem; margin:1.1rem 0;
+    background:#f2fbf5; border:1px solid #cdeeda; border-radius:16px; padding:.9rem 1rem;
+  }
+  .numero{font-size:2.7rem; line-height:1; font-weight:850; color:var(--verde-oscuro); min-width:2ch; text-align:center}
+  .cuenta p{margin:0}
+  button{
+    font:inherit; cursor:pointer; font-weight:700; border-radius:999px;
+    border:2px solid var(--verde); background:var(--verde); color:#fff;
+    padding:.65rem 1.1rem;
+  }
+  button:hover{background:var(--verde-oscuro)}
+  button.secundario{background:#fff; color:var(--verde-oscuro)}
+  button.secundario:hover{background:#e9f7ee}
+  .acciones{display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1rem}
+  .nota{color:var(--suave)}
+  .mensaje{min-height:1.6em; font-weight:700}
+  footer{text-align:center; color:var(--suave); padding:0 1rem 2.5rem}
+  @media (max-width:560px){
+    .acciones button{width:100%}
+    .cuenta{align-items:flex-start}
+  }
+</style>
+</head>
+<body>
+<header class="cabecera">
+  <p class="marca">ElHossenlive</p>
+  <p class="estrella" aria-hidden="true">★</p>
+  <h1>Fútbol Marruecos</h1>
+  <p>Próximos partidos conocidos de Marruecos y cuenta atrás por días.</p>
+  <p><strong>¡Dima Maghrib!</strong> 🇲🇦</p>
+</header>
+
+<main>
+  <div class="aviso" role="note">
+    <p><strong>Hora por confirmar:</strong> conocemos las fechas de estos partidos, pero no una hora exacta. Por eso la cuenta atrás cuenta días, sin inventar una hora.</p>
+    <p>Esta página no muestra resultados ni canales de televisión.</p>
+  </div>
+
+  <section aria-labelledby="titulo-partidos">
+    <h2 id="titulo-partidos">Próximos partidos conocidos</h2>
+    <div class="rejilla" id="lista-partidos"></div>
+
+    <noscript>
+      <p>Gabón - Marruecos: 24 de marzo de 2027. Hora por confirmar.</p>
+      <p>Marruecos - Lesoto: 28 de marzo de 2027. Hora por confirmar.</p>
+      <p>Activa JavaScript para ver la cuenta atrás y descargar el recordatorio.</p>
+    </noscript>
+
+    <div class="acciones">
+      <button type="button" id="descargar-todos">Descargar recordatorio con los dos partidos (.ics)</button>
+    </div>
+    <p class="mensaje" id="mensaje" aria-live="polite"></p>
+    <p class="nota">
+      El archivo .ics crea un evento de <strong>día completo</strong> en tu calendario, porque la hora todavía está por confirmar.
+      Incluye un aviso para un día antes si tu aplicación de calendario lo acepta. Revisa la hora cuando se anuncie.
+    </p>
+  </section>
+</main>
+
+<footer>
+  <p>Fútbol Marruecos · ElHossenlive · Diseño original rojo y verde, sin escudos oficiales. Funciona sin conexión.</p>
+</footer>
+
+<script>
+"use strict";
+
+/* =====================================================================
+   PARTIDOS: edita solo esta lista para actualizar la página.
+
+   Cómo añadir o cambiar un partido:
+   1. Copia un bloque completo, desde "{" hasta "},".
+   2. Cambia "id" por un nombre corto y único, sin espacios.
+   3. Escribe los equipos en "local" y "visitante".
+   4. Escribe la fecha en "fecha" con este formato: "AAAA-MM-DD".
+      Ejemplo: "2027-03-24" significa 24 de marzo de 2027.
+   5. Deja "hora" en null si la hora no se conoce. La página mostrará
+      "Hora por confirmar" y el recordatorio será de día completo.
+      No inventes una hora ni un resultado.
+   6. Si más adelante se conoce la hora, puedes escribirla como texto,
+      por ejemplo "21:00". Se mostrará en la tarjeta y en la descripción
+      del recordatorio, pero el evento seguirá siendo de día completo
+      hasta que se actualice también el código del calendario.
+   ===================================================================== */
+var PARTIDOS = [
+  {
+    id: "gabon-marruecos-2027-03-24",
+    local: "Gabón",
+    visitante: "Marruecos",
+    fecha: "2027-03-24",
+    hora: null
+  },
+  {
+    id: "marruecos-lesoto-2027-03-28",
+    local: "Marruecos",
+    visitante: "Lesoto",
+    fecha: "2027-03-28",
+    hora: null
+  }
+];
+
+/* ---------- Funciones puras (también se pueden probar fuera del navegador) ---------- */
+
+var DIAS_SEMANA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+var MESES = [
+  "enero", "febrero", "marzo", "abril", "mayo", "junio",
+  "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+];
+
+function analizarFechaISO(fechaISO) {
+  var partes = String(fechaISO || "").split("-");
+  if (partes.length !== 3) return null;
+  var ano = Number(partes[0]);
+  var mes = Number(partes[1]);
+  var dia = Number(partes[2]);
+  if (!Number.isInteger(ano) || !Number.isInteger(mes) || !Number.isInteger(dia)) return null;
+  var fecha = new Date(Date.UTC(ano, mes - 1, dia));
+  if (
+    fecha.getUTCFullYear() !== ano ||
+    fecha.getUTCMonth() !== mes - 1 ||
+    fecha.getUTCDate() !== dia
+  ) {
+    return null;
+  }
+  return { ano: ano, mes: mes, dia: dia };
+}
+
+function formatearFecha(fechaISO) {
+  var fecha = analizarFechaISO(fechaISO);
+  if (!fecha) return "Fecha por confirmar";
+  var diaSemana = DIAS_SEMANA[new Date(Date.UTC(fecha.ano, fecha.mes - 1, fecha.dia)).getUTCDay()];
+  return diaSemana + ", " + fecha.dia + " de " + MESES[fecha.mes - 1] + " de " + fecha.ano;
+}
+
+/*
+  Días completos entre hoy y la fecha del partido.
+  "hoy" puede ser un objeto Date o una fecha "AAAA-MM-DD" (útil para pruebas).
+  No usa ninguna hora del partido: solo compara fechas.
+*/
+function diasRestantes(fechaISO, hoy) {
+  var destino = analizarFechaISO(fechaISO);
+  if (!destino) return null;
+
+  var origen;
+  if (typeof hoy === "string") {
+    origen = analizarFechaISO(hoy);
+    if (!origen) return null;
+  } else {
+    var ahora = hoy instanceof Date ? hoy : new Date();
+    origen = {
+      ano: ahora.getFullYear(),
+      mes: ahora.getMonth() + 1,
+      dia: ahora.getDate()
+    };
+  }
+
+  var msPorDia = 24 * 60 * 60 * 1000;
+  var inicio = Date.UTC(origen.ano, origen.mes - 1, origen.dia);
+  var fin = Date.UTC(destino.ano, destino.mes - 1, destino.dia);
+  return Math.round((fin - inicio) / msPorDia);
+}
+
+function textoDiasRestantes(dias) {
+  if (dias === null || dias === undefined || Number.isNaN(dias)) return "Fecha por confirmar";
+  if (dias > 1) return "Faltan " + dias + " días";
+  if (dias === 1) return "Falta 1 día: es mañana";
+  if (dias === 0) return "Es hoy";
+  if (dias === -1) return "Fue ayer";
+  return "Fue hace " + Math.abs(dias) + " días";
+}
+
+function textoHora(partido) {
+  return partido && partido.hora ? String(partido.hora) : "Hora por confirmar";
+}
+
+function dosDigitos(numero) {
+  return String(numero).padStart(2, "0");
+}
+
+function fechaICS(fechaISO) {
+  var fecha = analizarFechaISO(fechaISO);
+  if (!fecha) return "";
+  return String(fecha.ano) + dosDigitos(fecha.mes) + dosDigitos(fecha.dia);
+}
+
+function diaSiguienteISO(fechaISO) {
+  var fecha = analizarFechaISO(fechaISO);
+  if (!fecha) return "";
+  var siguiente = new Date(Date.UTC(fecha.ano, fecha.mes - 1, fecha.dia + 1));
+  return siguiente.getUTCFullYear() + "-" +
+    dosDigitos(siguiente.getUTCMonth() + 1) + "-" +
+    dosDigitos(siguiente.getUTCDate());
+}
+
+function marcaTiempoUTC(fecha) {
+  var momento = fecha instanceof Date ? fecha : new Date();
+  return momento.getUTCFullYear() +
+    dosDigitos(momento.getUTCMonth() + 1) +
+    dosDigitos(momento.getUTCDate()) + "T" +
+    dosDigitos(momento.getUTCHours()) +
+    dosDigitos(momento.getUTCMinutes()) +
+    dosDigitos(momento.getUTCSeconds()) + "Z";
+}
+
+/* Escapa el texto según las reglas básicas de iCalendar. */
+function escaparTextoICS(texto) {
+  return String(texto || "")
+    .replace(/\\/g, "\\\\")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,")
+    .replace(/\r\n|\r|\n/g, "\\n");
+}
+
+/*
+  Crea un evento de día completo.
+  En iCalendar eso se escribe con VALUE=DATE y sin hora:
+    DTSTART;VALUE=DATE:20270324
+    DTEND;VALUE=DATE:20270325   (el día siguiente, no incluido)
+*/
+function crearEventoICS(partido, ahora) {
+  var titulo = partido.local + " - " + partido.visitante;
+  var descripcion = partido.hora
+    ? "Hora indicada: " + partido.hora + ". Revisa la hora antes del partido."
+    : "Hora por confirmar. Revisa la hora antes del partido.";
+
+  return [
+    "BEGIN:VEVENT",
+    "UID:" + partido.id + "@elhossenlive.local",
+    "DTSTAMP:" + marcaTiempoUTC(ahora),
+    "DTSTART;VALUE=DATE:" + fechaICS(partido.fecha),
+    "DTEND;VALUE=DATE:" + fechaICS(diaSiguienteISO(partido.fecha)),
+    "SUMMARY:" + escaparTextoICS(titulo + " (" + textoHora(partido).toLowerCase() + ")"),
+    "DESCRIPTION:" + escaparTextoICS(descripcion),
+    "STATUS:TENTATIVE",
+    "TRANSP:TRANSPARENT",
+    "BEGIN:VALARM",
+    "TRIGGER:-P1D",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:" + escaparTextoICS("Mañana: " + titulo + ". " + textoHora(partido) + "."),
+    "END:VALARM",
+    "END:VEVENT"
+  ].join("\r\n");
+}
+
+function crearCalendarioICS(partidos, ahora) {
+  var eventos = partidos.map(function (partido) {
+    return crearEventoICS(partido, ahora);
+  });
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//ElHossenlive//Futbol Marruecos//ES",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH"
+  ].concat(eventos).concat(["END:VCALENDAR"]).join("\r\n") + "\r\n";
+}
+
+/* ---------- Interfaz ---------- */
+
+function descargarICS(nombreArchivo, contenido, mensaje) {
+  var blob = new Blob([contenido], { type: "text/calendar;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = nombreArchivo;
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  if (mensaje) {
+    mensaje.textContent = "Recordatorio descargado: " + nombreArchivo +
+      ". Ábrelo con tu aplicación de calendario para guardarlo.";
+  }
+}
+
+function iniciar() {
+  var lista = document.getElementById("lista-partidos");
+  var mensaje = document.getElementById("mensaje");
+  var hoy = new Date();
+
+  var ordenados = PARTIDOS.slice().sort(function (a, b) {
+    return a.fecha < b.fecha ? -1 : (a.fecha > b.fecha ? 1 : 0);
+  });
+
+  ordenados.forEach(function (partido) {
+    var dias = diasRestantes(partido.fecha, hoy);
+
+    var tarjeta = document.createElement("article");
+    tarjeta.className = "partido";
+
+    var equipos = document.createElement("h3");
+    equipos.className = "equipos";
+    equipos.textContent = partido.local + " ";
+    var contra = document.createElement("span");
+    contra.className = "contra";
+    contra.textContent = "contra";
+    equipos.appendChild(contra);
+    equipos.appendChild(document.createTextNode(" " + partido.visitante));
+
+    var fecha = document.createElement("p");
+    fecha.className = "fecha";
+    var tiempo = document.createElement("time");
+    tiempo.dateTime = partido.fecha;
+    tiempo.textContent = formatearFecha(partido.fecha);
+    fecha.appendChild(tiempo);
+
+    var hora = document.createElement("span");
+    hora.className = "hora";
+    hora.textContent = "🕐 " + textoHora(partido);
+
+    var cuenta = document.createElement("div");
+    cuenta.className = "cuenta";
+    cuenta.setAttribute(
+      "aria-label",
+      "Cuenta atrás para " + partido.local + " contra " + partido.visitante +
+        ": " + textoDiasRestantes(dias).toLowerCase()
+    );
+
+    var numero = document.createElement("span");
+    numero.className = "numero";
+    numero.setAttribute("aria-hidden", "true");
+    numero.textContent = dias === null ? "?" : String(Math.abs(dias));
+
+    var textoCuenta = document.createElement("p");
+    var fuerte = document.createElement("strong");
+    fuerte.textContent = textoDiasRestantes(dias);
+    textoCuenta.appendChild(fuerte);
+    textoCuenta.appendChild(document.createElement("br"));
+    textoCuenta.appendChild(document.createTextNode(
+      dias !== null && dias < 0
+        ? "Esta fecha ya pasó. Aquí no mostramos el resultado."
+        : "Cuenta por fecha, sin hora exacta."
+    ));
+
+    cuenta.appendChild(numero);
+    cuenta.appendChild(textoCuenta);
+
+    var acciones = document.createElement("div");
+    acciones.className = "acciones";
+    var boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "secundario";
+    boton.textContent = "Descargar recordatorio (.ics)";
+    boton.setAttribute(
+      "aria-label",
+      "Descargar recordatorio de calendario para " + partido.local +
+        " contra " + partido.visitante + ", " + formatearFecha(partido.fecha) +
+        ", " + textoHora(partido).toLowerCase()
+    );
+    boton.addEventListener("click", function () {
+      descargarICS(
+        partido.id + ".ics",
+        crearCalendarioICS([partido], new Date()),
+        mensaje
+      );
+    });
+    acciones.appendChild(boton);
+
+    tarjeta.appendChild(equipos);
+    tarjeta.appendChild(fecha);
+    tarjeta.appendChild(hora);
+    tarjeta.appendChild(cuenta);
+    tarjeta.appendChild(acciones);
+    lista.appendChild(tarjeta);
+  });
+
+  document.getElementById("descargar-todos").addEventListener("click", function () {
+    descargarICS(
+      "futbol-marruecos-recordatorios.ics",
+      crearCalendarioICS(ordenados, new Date()),
+      mensaje
+    );
+  });
+}
+
+if (typeof document !== "undefined") {
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", iniciar);
+  } else {
+    iniciar();
+  }
+}
+
+/* Solo para pruebas automáticas con Node; en el navegador no hace nada. */
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    PARTIDOS: PARTIDOS,
+    analizarFechaISO: analizarFechaISO,
+    formatearFecha: formatearFecha,
+    diasRestantes: diasRestantes,
+    textoDiasRestantes: textoDiasRestantes,
+    textoHora: textoHora,
+    fechaICS: fechaICS,
+    diaSiguienteISO: diaSiguienteISO,
+    escaparTextoICS: escaparTextoICS,
+    crearEventoICS: crearEventoICS,
+    crearCalendarioICS: crearCalendarioICS
+  };
+}
+</script>
+</body>
+</html>
