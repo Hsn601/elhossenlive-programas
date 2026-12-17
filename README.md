@@ -32,3 +32,10 @@ También puedes abrir la página principal `index.html` de esta carpeta para ele
 ## Licencia
 
 © 2026 ElHossenlive. Puedes usar estos programas gratis para uso personal y compartir copias sin modificar, manteniendo el aviso de copyright. No se pueden vender, monetizar ni distribuir versiones modificadas sin permiso escrito de ElHossenlive. Mira el archivo [LICENSE](LICENSE).
+
+
+🎮 ¡Juegos nuevos ElHossenlive gratis!
+🤖 Robi y las monedas: https://rosebud.ai/play/robi-y-las-monedas
+🏎️ Carrera ElHossenlive: https://gd.games/xxhsnxx/carrera-elhossenlive
+🧱 Robi para imprimir en 3D gratis en Thingiverse y Printables.
+¿Cuál pruebas primero? #Marruecos #Gaming #elhossenlive
